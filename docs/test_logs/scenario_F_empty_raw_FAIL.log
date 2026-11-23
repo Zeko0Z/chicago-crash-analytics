@@ -1,0 +1,35 @@
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=transform | run_id=20261121T132357Z-01d703
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | Start (UTC): 2026-11-21T13:23:57+00:00 | database 127.0.0.1:55432/p3_empty
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/p3_empty as user 'crash_admin' (attempt 1/1)
+2026-11-21 13:23:57 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'p3_empty'
+2026-11-21 13:23:57 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 0 rows now
+2026-11-21 13:23:57 UTC | INFO    | transform | Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | STEP 1-2: READ RAW (read-only) + CLEAN (Python rules)
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | Raw snapshot: 0 rows from None (loaded None) - read-only
+2026-11-21 13:23:57 UTC | ERROR   | transform | FAILED: DatabaseError: staging.crashes_raw is empty - run the Phase 2 ingestion first: docker compose run --rm ingestion
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:57 UTC | INFO    | transform | PHASE 3 SUMMARY
+2026-11-21 13:23:57 UTC | INFO    | transform | ------------------------------------------------------------------------
+2026-11-21 13:23:57 UTC | INFO    | transform | Run ID              : 20261121T132357Z-01d703
+2026-11-21 13:23:57 UTC | INFO    | transform | Command             : transform
+2026-11-21 13:23:57 UTC | INFO    | transform | Status              : FAILED
+2026-11-21 13:23:57 UTC | INFO    | transform | Exit code           : 1
+2026-11-21 13:23:57 UTC | INFO    | transform | Duration            : 0.0s
+2026-11-21 13:23:57 UTC | INFO    | transform | Raw rows read       : n/a
+2026-11-21 13:23:57 UTC | INFO    | transform | Clean rows          : n/a
+2026-11-21 13:23:57 UTC | INFO    | transform | Rejected rows       : n/a
+2026-11-21 13:23:57 UTC | INFO    | transform | Pre-load validation : not run
+2026-11-21 13:23:57 UTC | INFO    | transform | Rows loaded in core : n/a
+2026-11-21 13:23:57 UTC | INFO    | transform | Post-load quality   : not run
+2026-11-21 13:23:57 UTC | INFO    | transform | Analytical views    : not run
+2026-11-21 13:23:57 UTC | INFO    | transform | Failed step         : cleaning
+2026-11-21 13:23:57 UTC | INFO    | transform | Error               : DatabaseError: staging.crashes_raw is empty - run the Phase 2 ingestion first: docker compose run --rm ingestion
+2026-11-21 13:23:57 UTC | INFO    | transform | ========================================================================
+EXIT CODE 1

@@ -1,14 +1,30 @@
 # =============================================================================
 # Chicago Traffic Crash Analytics - local environment (Phase 1 + Phase 2)
 # Services : PostgreSQL 16 (database) + pgAdmin 4 (web admin UI)      [Phase 1]
-#            ingestion - Python pipeline, runs on demand               [Phase 2]
+#            ingestion - Python raw ingestion, runs on demand          [Phase 2]
+#            transform - Python cleaning + validation + quality gate   [Phase 3]
 # Usage    : cp .env.example .env            # then edit the values
 #            docker compose up -d            # start PostgreSQL + pgAdmin
-#            docker compose run --rm ingestion   # run the ingestion pipeline
+#            docker compose run --rm ingestion   # Phase 2: source -> staging.crashes_raw
+#            docker compose run --rm transform   # Phase 3: staging -> clean star schema in core
 # All credentials come from the .env file (never committed to Git).
 # =============================================================================
 
 name: chicago-crashes
+
+# -----------------------------------------------------------------------------
+# Settings shared by the two pipeline jobs (YAML anchor, merged with "<<:")
+# Inside Docker the database host is the SERVICE NAME "postgres" and the port is
+# the container port 5432 (not POSTGRES_PORT, which is published on your computer).
+# -----------------------------------------------------------------------------
+x-pipeline-env: &pipeline-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  TZ: ${TZ:-UTC}
 
 services:
   # ---------------------------------------------------------------------------
@@ -41,6 +57,8 @@ services:
       - ./sql/views.sql:/docker-entrypoint-initdb.d/02_views.sql:ro
       # Phase 2: run log table (the pipeline also creates it on older volumes)
       - ./sql/ingestion_runs.sql:/docker-entrypoint-initdb.d/03_ingestion_runs.sql:ro
+      # Phase 3: extra constraints + audit tables (the transform job also applies it on older volumes)
+      - ./sql/phase3_schema.sql:/docker-entrypoint-initdb.d/04_phase3_schema.sql:ro
       # Phase 2: SQL files available inside the container (read-only), e.g.
       #   docker compose exec postgres psql -f /sql/verify_raw_load.sql
       - ./sql:/sql:ro
@@ -94,19 +112,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: chicago-crashes-ingestion:phase2
+    image: chicago-crashes-pipeline:latest   # one image for both pipeline jobs
     container_name: crashes_ingestion
     profiles: ["ingestion"]
     restart: "no"
     environment:
-      # Inside Docker the database host is the SERVICE NAME "postgres", and the
-      # port is the container port 5432 (not POSTGRES_PORT, which is the port
-      # published on your computer).
-      DB_HOST: postgres
-      DB_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      <<: *pipeline-env
       # Source and behaviour (defaults are fine; see .env.example)
       SOURCE_CSV_URL: ${SOURCE_CSV_URL:-https://data.cityofchicago.org/api/views/85ca-t3if/rows.csv?accessType=DOWNLOAD}
       SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
@@ -115,8 +126,6 @@ services:
       RAW_KEEP_FILES: ${RAW_KEEP_FILES:-3}
       LOAD_MIN_ROW_RATIO: ${LOAD_MIN_ROW_RATIO:-0.9}
       IGNORE_UNKNOWN_COLUMNS: ${IGNORE_UNKNOWN_COLUMNS:-false}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      TZ: ${TZ:-UTC}
     volumes:
       # Landing zone: the untouched CSV export is saved here (ignored by Git)
       - ./data/raw:/app/data/raw
@@ -127,6 +136,41 @@ services:
     depends_on:
       postgres:
         condition: service_healthy   # ingestion starts only when PostgreSQL is healthy
+    networks:
+      - crashes_net
+
+  # ---------------------------------------------------------------------------
+  # Phase 3 - cleaning, pre-load validation, star-schema load, quality gate.
+  # Same image as "ingestion", different default command. One-shot job: its
+  # health signal is the exit code (0 ok, 2 pre-load validation failed,
+  # 3 quality check failed, 1 other error), so it has no healthcheck itself;
+  # it starts only when PostgreSQL's healthcheck reports "healthy".
+  #   docker compose run --rm transform                 (Scenario A: full Phase 3 pipeline)
+  #   docker compose run --rm transform quality         (post-load checks only)
+  #   docker compose run --rm transform bad-data-test   (Scenario B: must FAIL and halt)
+  # ---------------------------------------------------------------------------
+  transform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: chicago-crashes-pipeline:latest
+    container_name: crashes_transform
+    profiles: ["transform"]
+    restart: "no"
+    command: ["transform"]
+    environment:
+      <<: *pipeline-env
+      MAX_REJECT_RATIO: ${MAX_REJECT_RATIO:-0.01}
+      CLEAN_KEEP_FILES: ${CLEAN_KEEP_FILES:-2}
+    volumes:
+      # Cleaned + rejected CSV files written before the load (ignored by Git)
+      - ./data/clean:/app/data/clean
+      - ./logs:/app/logs
+      # Reports: docs/cleaning_report.md, quality_report.md, analytics_report.md, bad_data_test_report.md
+      - ./docs:/app/docs
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - crashes_net
 

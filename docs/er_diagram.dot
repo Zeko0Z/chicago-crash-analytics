@@ -1,0 +1,106 @@
+// Chicago Traffic Crash Analytics - ER diagram (Phase 3)
+// Render: dot -Tsvg docs/er_diagram.dot -o docs/er_diagram.svg
+//         dot -Tpng -Gdpi=150 docs/er_diagram.dot -o docs/er_diagram.png
+// Notation (crow's foot): o<  = zero or many,  o|  = zero or one,  ||  = exactly one
+digraph ER {
+  graph [rankdir=LR, splines=spline, nodesep=0.35, ranksep=1.1, fontname="Helvetica", fontsize=11,
+         label="Chicago Traffic Crash Analytics - relational model (PostgreSQL 16)\nStar schema in core + raw/audit tables in staging. PK = primary key, FK = foreign key, UQ = unique.",
+         labelloc=t, pad=0.3];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_staging {
+    label="schema staging  (raw layer + audit, Phase 2/3)"; style="rounded,dashed"; color="#999999"; fontsize=11;
+    crashes_raw [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#e8e8e8"><b>staging.crashes_raw</b></td></tr>
+      <tr><td align="left">49 source columns, all TEXT (untouched)</td></tr>
+      <tr><td align="left">crash_record_id TEXT  (no PK on purpose)</td></tr>
+      <tr><td align="left">_source_file TEXT</td></tr>
+      <tr><td align="left">_loaded_at TIMESTAMPTZ</td></tr></table>>];
+    ingestion_runs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#e8e8e8"><b>staging.ingestion_runs</b></td></tr>
+      <tr><td align="left"><b>PK</b> run_id</td></tr>
+      <tr><td align="left">status, records_fetched, rows_loaded, file_sha256 ...</td></tr></table>>];
+    cleaning_runs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#e8e8e8"><b>staging.cleaning_runs</b></td></tr>
+      <tr><td align="left" port="pk"><b>PK</b> run_id</td></tr>
+      <tr><td align="left">status, failed_step</td></tr>
+      <tr><td align="left">raw_rows = clean_rows + rejected_rows (CHECK)</td></tr>
+      <tr><td align="left">duplicate_rows_removed, rule_counts JSONB</td></tr></table>>];
+    crashes_rejected [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#e8e8e8"><b>staging.crashes_rejected</b></td></tr>
+      <tr><td align="left" port="fk"><b>PK, FK</b> run_id</td></tr>
+      <tr><td align="left"><b>PK</b> raw_row_number</td></tr>
+      <tr><td align="left">crash_record_id, rule_id, reason</td></tr>
+      <tr><td align="left">raw_record JSONB (original values)</td></tr></table>>];
+    quality_results [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#e8e8e8"><b>staging.quality_check_results</b></td></tr>
+      <tr><td align="left"><b>PK</b> run_id, check_id</td></tr>
+      <tr><td align="left">severity, measured, threshold, status</td></tr></table>>];
+  }
+
+  subgraph cluster_core {
+    label="schema core  (clean star schema, Phase 3)"; style="rounded"; color="#1f5f99"; fontsize=11;
+    crashes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#cfe2f3"><b>core.crashes</b>  (FACT, 1 row per crash)</td></tr>
+      <tr><td align="left"><b>PK</b> crash_record_id VARCHAR(128)</td></tr>
+      <tr><td align="left" port="w"><b>FK</b> weather_condition_id</td></tr>
+      <tr><td align="left" port="l"><b>FK</b> lighting_condition_id</td></tr>
+      <tr><td align="left" port="s"><b>FK</b> roadway_surface_condition_id</td></tr>
+      <tr><td align="left" port="f"><b>FK</b> first_crash_type_id</td></tr>
+      <tr><td align="left" port="pc"><b>FK</b> prim_contributory_cause_id</td></tr>
+      <tr><td align="left" port="sc"><b>FK</b> sec_contributory_cause_id</td></tr>
+      <tr><td align="left" port="d"><b>FK</b> damage_category_id</td></tr>
+      <tr><td align="left">crash_date TIMESTAMP NOT NULL, crash_year (generated)</td></tr>
+      <tr><td align="left">crash_hour, crash_day_of_week, crash_month NOT NULL</td></tr>
+      <tr><td align="left">injuries_total / _fatal / _incapacitating ... SMALLINT &gt;= 0</td></tr>
+      <tr><td align="left">posted_speed_limit, lane_cnt, num_units (CHECK ranges)</td></tr>
+      <tr><td align="left">8 Y/N flags as BOOLEAN, latitude/longitude NUMERIC(9,6)</td></tr>
+      <tr><td align="left">+ descriptive text attributes, _loaded_at</td></tr></table>>];
+
+    weather [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.weather_condition</b></td></tr>
+      <tr><td align="left"><b>PK</b> weather_condition_id</td></tr>
+      <tr><td align="left"><b>UQ</b> weather_condition_name</td></tr></table>>];
+    lighting [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.lighting_condition</b></td></tr>
+      <tr><td align="left"><b>PK</b> lighting_condition_id</td></tr>
+      <tr><td align="left"><b>UQ</b> lighting_condition_name</td></tr></table>>];
+    surface [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.roadway_surface_condition</b></td></tr>
+      <tr><td align="left"><b>PK</b> roadway_surface_condition_id</td></tr>
+      <tr><td align="left"><b>UQ</b> roadway_surface_condition_name</td></tr></table>>];
+    firsttype [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.first_crash_type</b></td></tr>
+      <tr><td align="left"><b>PK</b> first_crash_type_id</td></tr>
+      <tr><td align="left"><b>UQ</b> first_crash_type_name</td></tr></table>>];
+    cause [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.contributory_cause</b>  (role-playing)</td></tr>
+      <tr><td align="left"><b>PK</b> contributory_cause_id</td></tr>
+      <tr><td align="left"><b>UQ</b> contributory_cause_name</td></tr>
+      <tr><td align="left">is_undetermined BOOLEAN</td></tr></table>>];
+    damage [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+      <tr><td bgcolor="#d9ead3"><b>core.damage_category</b>  (3 fixed bands)</td></tr>
+      <tr><td align="left"><b>PK</b> damage_category_id</td></tr>
+      <tr><td align="left"><b>UQ</b> damage_category_name</td></tr>
+      <tr><td align="left">min_usd, max_usd, <b>UQ</b> sort_order</td></tr></table>>];
+  }
+
+  // Fact -> dimensions: many crashes (0..N) to zero-or-one dimension row (FK is nullable)
+  edge [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  crashes:w  -> weather   [taillabel="N", headlabel="0..1"];
+  crashes:l  -> lighting  [taillabel="N", headlabel="0..1"];
+  crashes:s  -> surface   [taillabel="N", headlabel="0..1"];
+  crashes:f  -> firsttype [taillabel="N", headlabel="0..1"];
+  crashes:pc -> cause     [taillabel="N", headlabel="0..1", label="primary cause"];
+  crashes:sc -> cause     [taillabel="N", headlabel="0..1", label="secondary cause"];
+  crashes:d  -> damage    [taillabel="N", headlabel="0..1"];
+
+  // Audit relationship: one cleaning run has many rejected rows (FK NOT NULL)
+  crashes_rejected:fk -> cleaning_runs:pk [arrowtail=crowodot, arrowhead=teetee, taillabel="N", headlabel="1"];
+
+  // Lineage (not foreign keys): how rows flow between layers
+  edge [dir=forward, arrowhead=vee, arrowtail=none, style=dashed, color="#999999", fontcolor="#777777"];
+  crashes_raw -> crashes          [label="cleaned + loaded\n(scripts/transformation.py)"];
+  crashes_raw -> crashes_rejected [label="rejected rows\n(+ reason)"];
+}

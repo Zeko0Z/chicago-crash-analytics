@@ -1,7 +1,7 @@
 # =============================================================================
-# Chicago Traffic Crash Analytics - Phase 2 ingestion image
+# Chicago Traffic Crash Analytics - pipeline image (Phase 2 ingestion + Phase 3 transform)
 # Builds a small Python image that runs: python -m scripts.main <command>
-# Used by the "ingestion" service in docker-compose.yml.
+# Used by the "ingestion" and "transform" services in docker-compose.yml.
 # =============================================================================
 FROM python:3.12-slim
 
@@ -22,9 +22,9 @@ COPY scripts/ /app/scripts/
 COPY sql/ /app/sql/
 COPY tests/ /app/tests/
 
-# 3. Run as a normal user, not root. data/, logs/ and docs/ are bind-mounted by Compose.
+# 3. Run as a normal user, not root. data/raw, data/clean, logs/ and docs/ are bind-mounted by Compose.
 RUN useradd --create-home --uid 1000 appuser \
-    && mkdir -p /app/data/raw /app/logs /app/docs \
+    && mkdir -p /app/data/raw /app/data/clean /app/logs /app/docs \
     && chown -R appuser:appuser /app
 USER appuser
 

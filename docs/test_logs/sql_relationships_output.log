@@ -1,0 +1,103 @@
+=== 1. Primary keys of the relational model ===
+           table_name           |         primary_key          
+--------------------------------+------------------------------
+ core.contributory_cause        | contributory_cause_id
+ core.crashes                   | crash_record_id
+ core.damage_category           | damage_category_id
+ core.first_crash_type          | first_crash_type_id
+ core.lighting_condition        | lighting_condition_id
+ core.roadway_surface_condition | roadway_surface_condition_id
+ core.weather_condition         | weather_condition_id
+ staging.cleaning_runs          | run_id
+ staging.crashes_rejected       | run_id, raw_row_number
+ staging.ingestion_runs         | run_id
+ staging.quality_check_results  | run_id, check_id
+(11 rows)
+
+=== 2. Foreign keys: child column -> parent table (all are many-to-one, N:1) ===
+       child_table        |         child_column         |          parent_table          |        parent_column         |              constraint_name              
+--------------------------+------------------------------+--------------------------------+------------------------------+-------------------------------------------
+ core.crashes             | damage_category_id           | core.damage_category           | damage_category_id           | crashes_damage_category_id_fkey
+ core.crashes             | first_crash_type_id          | core.first_crash_type          | first_crash_type_id          | crashes_first_crash_type_id_fkey
+ core.crashes             | lighting_condition_id        | core.lighting_condition        | lighting_condition_id        | crashes_lighting_condition_id_fkey
+ core.crashes             | prim_contributory_cause_id   | core.contributory_cause        | contributory_cause_id        | crashes_prim_contributory_cause_id_fkey
+ core.crashes             | roadway_surface_condition_id | core.roadway_surface_condition | roadway_surface_condition_id | crashes_roadway_surface_condition_id_fkey
+ core.crashes             | sec_contributory_cause_id    | core.contributory_cause        | contributory_cause_id        | crashes_sec_contributory_cause_id_fkey
+ core.crashes             | weather_condition_id         | core.weather_condition         | weather_condition_id         | crashes_weather_condition_id_fkey
+ staging.crashes_rejected | run_id                       | staging.cleaning_runs          | run_id                       | crashes_rejected_run_id_fkey
+(8 rows)
+
+=== 3. CHECK and UNIQUE constraints on the core tables ===
+           table_name           |                       constraint_name                        |  type  |                                                                                                                                                                                                     definition                                                                                                                                                                                                     
+--------------------------------+--------------------------------------------------------------+--------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ core.weather_condition         | chk_weather_label_clean                                      | CHECK  | CHECK (((weather_condition_name)::text = upper(btrim((weather_condition_name)::text))))
+ core.weather_condition         | weather_condition_weather_condition_name_key                 | UNIQUE | UNIQUE (weather_condition_name)
+ core.lighting_condition        | chk_lighting_label_clean                                     | CHECK  | CHECK (((lighting_condition_name)::text = upper(btrim((lighting_condition_name)::text))))
+ core.lighting_condition        | lighting_condition_lighting_condition_name_key               | UNIQUE | UNIQUE (lighting_condition_name)
+ core.roadway_surface_condition | chk_surface_label_clean                                      | CHECK  | CHECK (((roadway_surface_condition_name)::text = upper(btrim((roadway_surface_condition_name)::text))))
+ core.roadway_surface_condition | roadway_surface_condition_roadway_surface_condition_name_key | UNIQUE | UNIQUE (roadway_surface_condition_name)
+ core.first_crash_type          | chk_first_crash_type_label_clean                             | CHECK  | CHECK (((first_crash_type_name)::text = upper(btrim((first_crash_type_name)::text))))
+ core.first_crash_type          | first_crash_type_first_crash_type_name_key                   | UNIQUE | UNIQUE (first_crash_type_name)
+ core.contributory_cause        | chk_cause_label_clean                                        | CHECK  | CHECK (((contributory_cause_name)::text = upper(btrim((contributory_cause_name)::text))))
+ core.contributory_cause        | contributory_cause_contributory_cause_name_key               | UNIQUE | UNIQUE (contributory_cause_name)
+ core.damage_category           | chk_damage_range                                             | CHECK  | CHECK (((max_usd IS NULL) OR (max_usd >= min_usd)))
+ core.damage_category           | damage_category_damage_category_name_key                     | UNIQUE | UNIQUE (damage_category_name)
+ core.damage_category           | damage_category_sort_order_key                               | UNIQUE | UNIQUE (sort_order)
+ core.crashes                   | chk_chicago_latitude                                         | CHECK  | CHECK (((latitude IS NULL) OR ((latitude >= 41.6) AND (latitude <= 42.1))))
+ core.crashes                   | chk_chicago_longitude                                        | CHECK  | CHECK (((longitude IS NULL) OR ((longitude >= '-88.0'::numeric) AND (longitude <= '-87.5'::numeric))))
+ core.crashes                   | chk_crash_day_of_week                                        | CHECK  | CHECK (((crash_day_of_week >= 1) AND (crash_day_of_week <= 7)))
+ core.crashes                   | chk_crash_hour                                               | CHECK  | CHECK (((crash_hour >= 0) AND (crash_hour <= 23)))
+ core.crashes                   | chk_crash_month                                              | CHECK  | CHECK (((crash_month >= 1) AND (crash_month <= 12)))
+ core.crashes                   | chk_injuries_non_negative                                    | CHECK  | CHECK (((COALESCE((injuries_total)::integer, 0) >= 0) AND (COALESCE((injuries_fatal)::integer, 0) >= 0) AND (COALESCE((injuries_incapacitating)::integer, 0) >= 0) AND (COALESCE((injuries_non_incapacitating)::integer, 0) >= 0) AND (COALESCE((injuries_reported_not_evident)::integer, 0) >= 0) AND (COALESCE((injuries_no_indication)::integer, 0) >= 0) AND (COALESCE((injuries_unknown)::integer, 0) >= 0)))
+ core.crashes                   | chk_lane_cnt_range                                           | CHECK  | CHECK (((lane_cnt IS NULL) OR ((lane_cnt >= 0) AND (lane_cnt <= 12))))
+ core.crashes                   | chk_latitude                                                 | CHECK  | CHECK (((latitude >= ('-90'::integer)::numeric) AND (latitude <= (90)::numeric)))
+ core.crashes                   | chk_longitude                                                | CHECK  | CHECK (((longitude >= ('-180'::integer)::numeric) AND (longitude <= (180)::numeric)))
+ core.crashes                   | chk_num_units                                                | CHECK  | CHECK ((num_units >= 0))
+ core.crashes                   | chk_num_units_min                                            | CHECK  | CHECK (((num_units IS NULL) OR (num_units >= 1)))
+ core.crashes                   | chk_police_after_crash                                       | CHECK  | CHECK (((date_police_notified IS NULL) OR (date_police_notified >= crash_date)))
+ core.crashes                   | chk_speed_limit                                              | CHECK  | CHECK ((posted_speed_limit >= 0))
+ core.crashes                   | chk_speed_limit_valid                                        | CHECK  | CHECK (((posted_speed_limit IS NULL) OR (((posted_speed_limit >= 5) AND (posted_speed_limit <= 70)) AND (((posted_speed_limit)::integer % 5) = 0))))
+ core.crashes                   | chk_street_direction                                         | CHECK  | CHECK (((street_direction IS NULL) OR ((street_direction)::text = ANY ((ARRAY['N'::character varying, 'S'::character varying, 'E'::character varying, 'W'::character varying])::text[]))))
+(28 rows)
+
+=== 4. Row counts: raw layer vs clean model ===
+              table_name              |  rows   
+--------------------------------------+---------
+ core.contributory_cause              |       6
+ core.first_crash_type                |       4
+ core.roadway_surface_condition       |       4
+ core.lighting_condition              |       6
+ core.weather_condition               |      13
+ staging.crashes_rejected (all runs)  |      27
+ core.damage_category                 |       3
+ core.crashes (clean fact)            | 1115173
+ staging.crashes_raw (raw, untouched) | 1115182
+(9 rows)
+
+=== 5. Raw vs clean reconciliation of the last transform runs ===
+         run_id          | status  | raw_rows | clean_rows | rejected_rows | duplicate_rows_removed | unexplained_rows | rejected_pct | failed_step 
+-------------------------+---------+----------+------------+---------------+------------------------+------------------+--------------+-------------
+ 20261121T132401Z-58358b | SUCCESS |  1115182 |    1115173 |             9 |                      5 |                0 |        0.001 | 
+ 20261121T131521Z-d7d926 | SUCCESS |  1115182 |    1115173 |             9 |                      5 |                0 |        0.001 | 
+ 20261121T125742Z-d516e7 | SUCCESS |  1115182 |    1115173 |             9 |                      5 |                0 |        0.001 | 
+(3 rows)
+
+=== 6. Why rows were rejected (last successful run) ===
+          rule_id          |                                       reason                                        | rows 
+---------------------------+-------------------------------------------------------------------------------------+------
+ C03_DUPLICATE_EXACT       | exact copy of another row with the same crash_record_id (removed)                   |    3
+ C04_DUPLICATE_ID_CONFLICT | same crash_record_id as a better version of the crash (older/less complete version) |    2
+ C05_INVALID_CRASH_DATE    | crash_date '02/30/2020 10:00:00 AM' is missing or not a real date                   |    1
+ C05_INVALID_CRASH_DATE    | crash_date '02/30/2021 10:00:00 AM' is missing or not a real date                   |    1
+ C05_INVALID_CRASH_DATE    | crash_date 'N/A' is missing or not a real date                                      |    1
+ C06_FUTURE_CRASH_DATE     | crash_date '01/01/2099 10:00:00 AM' is in the future                                |    1
+(6 rows)
+
+=== 7. Cardinality example: one damage category -> many crashes (1:N) ===
+ damage_category_id | damage_category_name | crashes 
+--------------------+----------------------+---------
+                  1 | $500 OR LESS         |  371751
+                  2 | $501 - $1,500        |  371793
+                  3 | OVER $1,500          |  371628
+(3 rows)
+

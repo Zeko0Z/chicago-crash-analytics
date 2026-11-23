@@ -1,0 +1,160 @@
+2026-11-21 13:26:47 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:26:47 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=bad-data-test | run_id=20261121T132647Z-088a60
+2026-11-21 13:26:47 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:26:47 UTC | INFO    | transform | Start (UTC): 2026-11-21T13:26:47+00:00 | database 127.0.0.1:55432/chicago_crashes
+2026-11-21 13:26:47 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:26:47 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+2026-11-21 13:26:47 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:26:47 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/chicago_crashes as user 'crash_admin' (attempt 1/1)
+2026-11-21 13:26:47 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'chicago_crashes'
+2026-11-21 13:26:47 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 1,115,182 rows now
+2026-11-21 13:26:47 UTC | INFO    | transform | Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)
+2026-11-21 13:26:47 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:47 UTC | INFO    | bad_data  | SCENARIO B - INTENTIONAL BAD DATA (isolated copies; production data is never touched)
+2026-11-21 13:26:47 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | B1: PYTHON PRE-LOAD VALIDATION on a corrupted copy of the clean file
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | Planted in a copy of crashes_clean_20261121T132401Z-58358b.csv: duplicate id (line 13), injuries_total=-3 (line 22), damage='UNKNOWN DAMAGE' (line 32), empty crash_date (line 42)
+2026-11-21 13:26:48 UTC | INFO    | validate  | Pre-load validation summary:
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P01 clean file exists and is not empty
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P02 header has the expected 48 columns in order
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P03 every record has 48 fields
+2026-11-21 13:26:48 UTC | ERROR   | validate  |   [FAIL] P04 required fields are present  <- 1 problem(s), e.g. line 42 (00021ab7db7506d46f532d4133b032c12da7882a633aae032d3403f38d0f37439b217c0b9a7936361b7ab90ed54c18e01dbf68347f51bc2de06fb8865d2caddc): crash_date is empty
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P05 values convert to their PostgreSQL types
+2026-11-21 13:26:48 UTC | ERROR   | validate  |   [FAIL] P06 values are inside their allowed domain  <- 2 problem(s), e.g. line 22 (000159e708c4067abafc91e9611150408a799e41b897112098f0a631aea7241993e866032bd81d47f1173c444c1a665266c202d3e03524ba557f910ab695cef3): injuries_total='-3' outside 0..32767
+2026-11-21 13:26:48 UTC | ERROR   | validate  |   [FAIL] P07 crash_record_id is unique  <- 1 problem(s), e.g. line 13: duplicate crash_record_id 0000b9435ba8549b83bc...
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P08 row counts reconcile (raw = clean + rejected)
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P09 rejected rows <= 1.0% of raw rows
+2026-11-21 13:26:48 UTC | INFO    | validate  |   [PASS] P10 rejected-rows file is valid
+2026-11-21 13:26:48 UTC | ERROR   | bad_data  | B1 RESULT: gate 1 FAILED as expected (P04, P06, P07) -> the load would be stopped before any insert
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | B2: POST-LOAD SQL CHECKS on the isolated schema qa_test (no constraints)
+2026-11-21 13:26:48 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | qa_test.crashes: 1000 real rows copied from core (tables without PK/FK/CHECK)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Baseline (before planting errors) - every mandatory check must PASS:
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Post-load quality checks on [qa_test] (bad-data-test):
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV01 is_undetermined is TRUE exactly for UNABLE TO DETERMINE / NOT APPLICAB measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV02 dimension labels are trimmed and upper case (one spelling per category measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV03 damage_category still has exactly the 3 official bands                 measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | WARNING | bad_data  |   [WARN] CV04 weather labels outside the 12 verified in Phase 1 (new label = review  measured=1 allowed<=0 labels (WARNING)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK01 every weather_condition_id exists in weather_condition                 measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK02 every lighting_condition_id exists in lighting_condition               measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK03 every roadway_surface_condition_id exists in roadway_surface_condition measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK04 every first_crash_type_id exists in first_crash_type                   measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK05 every prim_contributory_cause_id exists in contributory_cause          measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK06 every sec_contributory_cause_id exists in contributory_cause           measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK07 every damage_category_id exists in damage_category                     measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK08 no dimension table is empty (6 dimensions)                             measured=0 allowed<=0 empty tables (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN01 raw rows in staging.crashes_raw                                        1,000 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN02 clean rows loaded into crashes                                         1,000 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN03 rejected rows of the latest run (incl. duplicates)                     0 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL01 crash_date is never NULL (required for all questions)                  measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL02 crash_hour / day_of_week / month never NULL (Q1)                       measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL03 injuries_total NULL <= 1% (Q1, Q2, Q3)                                 measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL04 prim_contributory_cause_id NULL <= 1% (Q2)                             measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL05 weather_condition_id NULL <= 1% (Q3)                                   measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL06 lighting_condition_id NULL <= 1% (Q3)                                  measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL07 damage_category_id NULL <= 1% (Q3)                                     measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL08 latitude/longitude NULL <= 2% (maps only, not the 3 questions)         measured=0 allowed<=2 % NULL (WARNING)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR01 no negative counts (injuries, units, lanes, speed, street no.)         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR02 hour 0-23, day of week 1-7, month 1-12                                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR03 posted_speed_limit is a multiple of 5 between 5 and 70                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR04 lane_cnt between 0 and 12                                              measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR05 num_units at least 1                                                   measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR06 coordinates inside the Chicago area (lat 41.6-42.1, lon -88.0 to -87.5 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR07 crash_date is not in the future                                        measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR08 hour / day of week / month agree with crash_date                       measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR09 police notified on or after the crash                                  measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR10 injuries_total equals the sum of its 4 parts (source issue, reported o measured=0 allowed<=0 rows (WARNING)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] PK01 crashes.crash_record_id has no duplicates                              measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] PK02 crashes.crash_record_id is never NULL or empty                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] PK03 dimension tables have no duplicate id or label                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC01 raw rows = clean rows + rejected rows (latest run)                     measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC02 rows in crashes = clean rows of the latest run                         measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC03 every rejected row is recorded in crashes_rejected with a reason       measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC04 every raw crash_record_id is either in crashes or in crashes_rejected  measured=0 allowed<=0 untraceable ids (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC05 rejected rows <= 1% of raw rows                                        measured=0 allowed<=1 % of raw (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC06 the fact table was built from the raw snapshot now in staging          measured=0 allowed<=0 mismatch (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Result: 39 checks, 38 PASS, 0 FAIL (mandatory), 1 WARNING
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Planted: 1 duplicate primary key, injuries_total = -5 on 1 row, weather_condition_id = 9999 (no such dimension row) on 1 row
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Checks after planting the errors:
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Post-load quality checks on [qa_test] (bad-data-test):
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV01 is_undetermined is TRUE exactly for UNABLE TO DETERMINE / NOT APPLICAB measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV02 dimension labels are trimmed and upper case (one spelling per category measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] CV03 damage_category still has exactly the 3 official bands                 measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | WARNING | bad_data  |   [WARN] CV04 weather labels outside the 12 verified in Phase 1 (new label = review  measured=1 allowed<=0 labels (WARNING)
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  |   [FAIL] FK01 every weather_condition_id exists in weather_condition                 measured=1 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK02 every lighting_condition_id exists in lighting_condition               measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK03 every roadway_surface_condition_id exists in roadway_surface_condition measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK04 every first_crash_type_id exists in first_crash_type                   measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK05 every prim_contributory_cause_id exists in contributory_cause          measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK06 every sec_contributory_cause_id exists in contributory_cause           measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK07 every damage_category_id exists in damage_category                     measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] FK08 no dimension table is empty (6 dimensions)                             measured=0 allowed<=0 empty tables (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN01 raw rows in staging.crashes_raw                                        1,000 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN02 clean rows loaded into crashes                                         1,001 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [INFO] IN03 rejected rows of the latest run (incl. duplicates)                     0 rows
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL01 crash_date is never NULL (required for all questions)                  measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL02 crash_hour / day_of_week / month never NULL (Q1)                       measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL03 injuries_total NULL <= 1% (Q1, Q2, Q3)                                 measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL04 prim_contributory_cause_id NULL <= 1% (Q2)                             measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL05 weather_condition_id NULL <= 1% (Q3)                                   measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL06 lighting_condition_id NULL <= 1% (Q3)                                  measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL07 damage_category_id NULL <= 1% (Q3)                                     measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NL08 latitude/longitude NULL <= 2% (maps only, not the 3 questions)         measured=0 allowed<=2 % NULL (WARNING)
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  |   [FAIL] NR01 no negative counts (injuries, units, lanes, speed, street no.)         measured=1 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR02 hour 0-23, day of week 1-7, month 1-12                                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR03 posted_speed_limit is a multiple of 5 between 5 and 70                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR04 lane_cnt between 0 and 12                                              measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR05 num_units at least 1                                                   measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR06 coordinates inside the Chicago area (lat 41.6-42.1, lon -88.0 to -87.5 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR07 crash_date is not in the future                                        measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR08 hour / day of week / month agree with crash_date                       measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] NR09 police notified on or after the crash                                  measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | WARNING | bad_data  |   [WARN] NR10 injuries_total equals the sum of its 4 parts (source issue, reported o measured=1 allowed<=0 rows (WARNING)
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  |   [FAIL] PK01 crashes.crash_record_id has no duplicates                              measured=1 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] PK02 crashes.crash_record_id is never NULL or empty                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] PK03 dimension tables have no duplicate id or label                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC01 raw rows = clean rows + rejected rows (latest run)                     measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  |   [FAIL] RC02 rows in crashes = clean rows of the latest run                         measured=1 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC03 every rejected row is recorded in crashes_rejected with a reason       measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC04 every raw crash_record_id is either in crashes or in crashes_rejected  measured=0 allowed<=0 untraceable ids (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC05 rejected rows <= 1% of raw rows                                        measured=0 allowed<=1 % of raw (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   [PASS] RC06 the fact table was built from the raw snapshot now in staging          measured=0 allowed<=0 mismatch (MANDATORY)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Result: 39 checks, 33 PASS, 4 FAIL (mandatory), 2 WARNING
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  | B2 RESULT: 4 mandatory check(s) FAILED as expected: FK01, NR01, PK01, RC02
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | B3: DATABASE CONSTRAINTS (copy of core.crashes WITH its PK and CHECK constraints)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | ========================================================================
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   duplicate primary key     -> rejected by PostgreSQL: 23505: duplicate key value violates unique constraint "crashes_constrained_pkey"
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   negative injuries_total   -> rejected by PostgreSQL: 23514: new row for relation "crashes_constrained" violates check constraint "chk_injuries_non_negative"
+2026-11-21 13:26:49 UTC | INFO    | bad_data  |   orphan foreign key        -> rejected by PostgreSQL: 23503: insert or update on table "crashes_constrained" violates foreign key constraint "crashes_constrained_weather_condition_id_fkey"
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Cleanup: schema qa_test dropped - database back to its valid state
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Production check: core.crashes and staging.crashes_raw UNCHANGED (core rows, raw rows before (1115173, 1115182), after (1115173, 1115182); load times compared too)
+2026-11-21 13:26:49 UTC | INFO    | bad_data  | Bad-data test report written: <work>/docs/bad_data_test_report.md
+2026-11-21 13:26:49 UTC | ERROR   | bad_data  | SCENARIO B RESULT: the quality rules detected every planted error. The pipeline halts now (exit 3).
+2026-11-21 13:26:49 UTC | ERROR   | transform | FAILED RULE FK01 - every weather_condition_id exists in weather_condition
+2026-11-21 13:26:49 UTC | ERROR   | transform | FAILED RULE NR01 - no negative counts (injuries, units, lanes, speed, street no.)
+2026-11-21 13:26:49 UTC | ERROR   | transform | FAILED RULE PK01 - crashes.crash_record_id has no duplicates
+2026-11-21 13:26:49 UTC | ERROR   | transform | FAILED RULE RC02 - rows in crashes = clean rows of the latest run
+2026-11-21 13:26:49 UTC | ERROR   | transform | PIPELINE HALTED: 4 mandatory quality check(s) FAILED: FK01 (every weather_condition_id exists in weather_condition: measured 1 > allowed 0), NR01 (no negative counts (injuries, units, lanes, speed, street no.): measured 1 > allowed 0), PK01 (crashes.crash_record_id has no duplicates: measured 1 > allowed 0), RC02 (rows in crashes = clean rows of the latest run: measured 1 > allowed 0)
+2026-11-21 13:26:49 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:26:49 UTC | INFO    | transform | PHASE 3 SUMMARY
+2026-11-21 13:26:49 UTC | INFO    | transform | ------------------------------------------------------------------------
+2026-11-21 13:26:49 UTC | INFO    | transform | Run ID              : 20261121T132647Z-088a60
+2026-11-21 13:26:49 UTC | INFO    | transform | Command             : bad-data-test
+2026-11-21 13:26:49 UTC | INFO    | transform | Status              : FAILED
+2026-11-21 13:26:49 UTC | INFO    | transform | Exit code           : 3
+2026-11-21 13:26:49 UTC | INFO    | transform | Duration            : 1.8s
+2026-11-21 13:26:49 UTC | INFO    | transform | Raw rows read       : n/a
+2026-11-21 13:26:49 UTC | INFO    | transform | Clean rows          : n/a
+2026-11-21 13:26:49 UTC | INFO    | transform | Rejected rows       : n/a
+2026-11-21 13:26:49 UTC | INFO    | transform | Pre-load validation : FAIL as expected (P04, P06, P07)
+2026-11-21 13:26:49 UTC | INFO    | transform | Rows loaded in core : n/a
+2026-11-21 13:26:49 UTC | INFO    | transform | Post-load quality   : FAIL as expected (FK01, NR01, PK01, RC02)
+2026-11-21 13:26:49 UTC | INFO    | transform | Analytical views    : not run
+2026-11-21 13:26:49 UTC | INFO    | transform | Failed step         : bad-data-test
+2026-11-21 13:26:49 UTC | INFO    | transform | Error               : QualityCheckError: 4 mandatory quality check(s) FAILED: FK01 (every weather_condition_id exists in weather_condition: measured 1 > allowed 0), NR01 (no negative counts (injuries, units, lanes, speed, street no.): measured 1 > allowed 0), PK01 (crashes.crash_record_id has no duplicates: measured 1 > 
+2026-11-21 13:26:49 UTC | INFO    | transform | ========================================================================
+EXIT CODE 3

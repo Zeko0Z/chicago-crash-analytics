@@ -1,0 +1,129 @@
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=transform | run_id=20261121T132334Z-07b5a5
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | transform | Start (UTC): 2026-11-21T13:23:34+00:00 | database 127.0.0.1:55432/p3_a
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/p3_a as user 'crash_admin' (attempt 1/1)
+2026-11-21 13:23:34 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'p3_a'
+2026-11-21 13:23:34 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 20,005 rows now
+2026-11-21 13:23:34 UTC | INFO    | transform | Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | transform | STEP 1-2: READ RAW (read-only) + CLEAN (Python rules)
+2026-11-21 13:23:34 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:34 UTC | INFO    | transform | Raw snapshot: 20,005 rows from p3_a_snapshot1.csv (loaded 2026-11-21 13:23:34.280244+00:00) - read-only
+2026-11-21 13:23:36 UTC | INFO    | transform | Cleaning done in 1.4s: raw 20,005 -> clean 19,996, rejected 9 (of which duplicates 5)
+2026-11-21 13:23:36 UTC | INFO    | transform |   rejected  C03_DUPLICATE_EXACT          3 row(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   rejected  C04_DUPLICATE_ID_CONFLICT    2 row(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   rejected  C05_INVALID_CRASH_DATE       3 row(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   rejected  C06_FUTURE_CRASH_DATE        1 row(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V01_WHITESPACE               3 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V02_LABEL_CASE               1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V03_FLAG_INVALID             1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V04_NUMBER_FORMAT            1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V05_NOT_A_NUMBER             1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V08_SPEED_INVALID            2 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V09_LANES_IMPLAUSIBLE        2 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V11_COORDINATES_INVALID      3 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V12_TIME_PARTS_DERIVED       2 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V13_POLICE_BEFORE_CRASH      1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V15_DIRECTION_INVALID        1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V16_DAMAGE_UNKNOWN           1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform |   fixed     V17_INJURY_TOTAL_DERIVED     1 value(s)
+2026-11-21 13:23:36 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:36 UTC | INFO    | transform | STEP 3: PRE-LOAD VALIDATION (gate 1 - before any database insert)
+2026-11-21 13:23:36 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:36 UTC | INFO    | validate  | Pre-load validation summary:
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P01 clean file exists and is not empty
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P02 header has the expected 48 columns in order
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P03 every record has 48 fields
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P04 required fields are present
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P05 values convert to their PostgreSQL types
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P06 values are inside their allowed domain
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P07 crash_record_id is unique
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P08 row counts reconcile (raw = clean + rejected)
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P09 rejected rows <= 1.0% of raw rows
+2026-11-21 13:23:36 UTC | INFO    | validate  |   [PASS] P10 rejected-rows file is valid
+2026-11-21 13:23:36 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:36 UTC | INFO    | transform | STEP 4-5: LOAD STAR SCHEMA + POST-LOAD QUALITY GATE (one transaction)
+2026-11-21 13:23:36 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:36 UTC | INFO    | load_core | Step create_temp_table + COPY crashes_clean_20261121T132334Z-07b5a5.csv
+2026-11-21 13:23:36 UTC | INFO    | load_core |   19,996 clean rows copied into tmp_clean_crashes (typed)
+2026-11-21 13:23:36 UTC | INFO    | load_core | Step load_dimensions (new labels -> dimension rows)
+2026-11-21 13:23:36 UTC | INFO    | load_core | Step load_fact (TRUNCATE + INSERT core.crashes with LEFT JOINs to the dimensions)
+2026-11-21 13:23:37 UTC | INFO    | load_core |   core.crashes: 19,996 rows loaded (0 replaced)
+2026-11-21 13:23:37 UTC | INFO    | load_core | COPY crashes_rejected_20261121T132334Z-07b5a5.csv -> staging.crashes_rejected
+2026-11-21 13:23:37 UTC | INFO    | quality   | Post-load quality checks on [core, staging, public] (transform-gate):
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] CV01 is_undetermined is TRUE exactly for UNABLE TO DETERMINE / NOT APPLICAB measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] CV02 dimension labels are trimmed and upper case (one spelling per category measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] CV03 damage_category still has exactly the 3 official bands                 measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:23:37 UTC | WARNING | quality   |   [WARN] CV04 weather labels outside the 12 verified in Phase 1 (new label = review  measured=1 allowed<=0 labels (WARNING)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK01 every weather_condition_id exists in weather_condition                 measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK02 every lighting_condition_id exists in lighting_condition               measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK03 every roadway_surface_condition_id exists in roadway_surface_condition measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK04 every first_crash_type_id exists in first_crash_type                   measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK05 every prim_contributory_cause_id exists in contributory_cause          measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK06 every sec_contributory_cause_id exists in contributory_cause           measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK07 every damage_category_id exists in damage_category                     measured=0 allowed<=0 orphan rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK08 no dimension table is empty (6 dimensions)                             measured=0 allowed<=0 empty tables (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] FK09 every category label found its dimension row (load-time)               measured=0 allowed<=0 unmapped labels (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [INFO] IN01 raw rows in staging.crashes_raw                                        20,005 rows
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [INFO] IN02 clean rows loaded into crashes                                         19,996 rows
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [INFO] IN03 rejected rows of the latest run (incl. duplicates)                     9 rows
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL01 crash_date is never NULL (required for all questions)                  measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL02 crash_hour / day_of_week / month never NULL (Q1)                       measured=0 allowed<=0 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL03 injuries_total NULL <= 1% (Q1, Q2, Q3)                                 measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL04 prim_contributory_cause_id NULL <= 1% (Q2)                             measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL05 weather_condition_id NULL <= 1% (Q3)                                   measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL06 lighting_condition_id NULL <= 1% (Q3)                                  measured=0 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL07 damage_category_id NULL <= 1% (Q3)                                     measured=0.005 allowed<=1 % NULL (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NL08 latitude/longitude NULL <= 2% (maps only, not the 3 questions)         measured=0.015 allowed<=2 % NULL (WARNING)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR01 no negative counts (injuries, units, lanes, speed, street no.)         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR02 hour 0-23, day of week 1-7, month 1-12                                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR03 posted_speed_limit is a multiple of 5 between 5 and 70                 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR04 lane_cnt between 0 and 12                                              measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR05 num_units at least 1                                                   measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR06 coordinates inside the Chicago area (lat 41.6-42.1, lon -88.0 to -87.5 measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR07 crash_date is not in the future                                        measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR08 hour / day of week / month agree with crash_date                       measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] NR09 police notified on or after the crash                                  measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | WARNING | quality   |   [WARN] NR10 injuries_total equals the sum of its 4 parts (source issue, reported o measured=2 allowed<=0 rows (WARNING)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] PK01 crashes.crash_record_id has no duplicates                              measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] PK02 crashes.crash_record_id is never NULL or empty                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] PK03 dimension tables have no duplicate id or label                         measured=0 allowed<=0 rows (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC01 raw rows = clean rows + rejected rows (latest run)                     measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC02 rows in crashes = clean rows of the latest run                         measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC03 every rejected row is recorded in crashes_rejected with a reason       measured=0 allowed<=0 rows difference (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC04 every raw crash_record_id is either in crashes or in crashes_rejected  measured=0 allowed<=0 untraceable ids (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC05 rejected rows <= 1% of raw rows                                        measured=0.045 allowed<=1 % of raw (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   |   [PASS] RC06 the fact table was built from the raw snapshot now in staging          measured=0 allowed<=0 mismatch (MANDATORY)
+2026-11-21 13:23:37 UTC | INFO    | quality   | Result: 40 checks, 38 PASS, 0 FAIL (mandatory), 2 WARNING
+2026-11-21 13:23:37 UTC | INFO    | load_core | COMMIT: core.crashes now holds 19,996 clean rows (load + quality gate took 1.2s)
+2026-11-21 13:23:37 UTC | INFO    | transform | Cleaning report written: <work>/docs/cleaning_report.md
+2026-11-21 13:23:37 UTC | INFO    | transform | Cleaning report written: <work>/docs/cleaning_report.json
+2026-11-21 13:23:37 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:37 UTC | INFO    | transform | STEP 6: ANALYTICAL VIEWS (downstream - only reached after a PASS)
+2026-11-21 13:23:37 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:37 UTC | INFO    | transform |   analytics.v_crashes_enriched                  19,996 rows
+2026-11-21 13:23:37 UTC | INFO    | transform |   analytics.v_q1_injury_rate_by_day_hour        168 rows
+2026-11-21 13:23:37 UTC | INFO    | transform |   analytics.v_q2_cause_severity                 4 rows
+2026-11-21 13:23:37 UTC | INFO    | transform |   analytics.v_q3_weather_lighting_risk          0 rows
+2026-11-21 13:23:37 UTC | INFO    | transform |   analytics.v_monthly_trend                     110 rows
+2026-11-21 13:23:37 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:37 UTC | INFO    | transform | PHASE 3 SUMMARY
+2026-11-21 13:23:37 UTC | INFO    | transform | ------------------------------------------------------------------------
+2026-11-21 13:23:37 UTC | INFO    | transform | Run ID              : 20261121T132334Z-07b5a5
+2026-11-21 13:23:37 UTC | INFO    | transform | Command             : transform
+2026-11-21 13:23:37 UTC | INFO    | transform | Status              : SUCCESS
+2026-11-21 13:23:37 UTC | INFO    | transform | Exit code           : 0
+2026-11-21 13:23:37 UTC | INFO    | transform | Duration            : 3.1s
+2026-11-21 13:23:37 UTC | INFO    | transform | Raw rows read       : 20,005
+2026-11-21 13:23:37 UTC | INFO    | transform | Clean rows          : 19,996
+2026-11-21 13:23:37 UTC | INFO    | transform | Rejected rows       : 9 (duplicates 5)
+2026-11-21 13:23:37 UTC | INFO    | transform | Pre-load validation : PASS (10/10 checks)
+2026-11-21 13:23:37 UTC | INFO    | transform | Rows loaded in core : 19,996
+2026-11-21 13:23:37 UTC | INFO    | transform | Post-load quality   : PASS (38/40 passed, 0 mandatory FAIL, 2 warning)
+2026-11-21 13:23:37 UTC | INFO    | transform | Analytical views    : OK (5 views queried, report analytics_report.md)
+2026-11-21 13:23:37 UTC | INFO    | transform | ========================================================================
+EXIT CODE 0

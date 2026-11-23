@@ -1,0 +1,130 @@
+=== A1. Fact and dimension sizes (star schema overview) ===
+           table_name           |  rows   
+--------------------------------+---------
+ core.crashes (fact)            | 1115173
+ core.weather_condition         |      13
+ core.lighting_condition        |       6
+ core.roadway_surface_condition |       4
+ core.first_crash_type          |       4
+ core.contributory_cause        |       6
+ core.damage_category           |       3
+(7 rows)
+
+=== Q1a. Ten most dangerous day x hour combinations ===
+ day_name  | crash_hour | crashes | injury_crashes | injury_crash_pct 
+-----------+------------+---------+----------------+------------------
+ Saturday  |         20 |    5251 |           3183 |            60.62
+ Friday    |          9 |    5318 |           3219 |            60.53
+ Saturday  |         18 |    5287 |           3191 |            60.36
+ Wednesday |         23 |    5351 |           3229 |            60.34
+ Tuesday   |         10 |    5361 |           3230 |            60.25
+ Saturday  |          0 |    5162 |           3108 |            60.21
+ Saturday  |         17 |    5397 |           3248 |            60.18
+ Sunday    |         23 |    5253 |           3160 |            60.16
+ Monday    |          8 |    5203 |           3128 |            60.12
+ Friday    |         12 |    5282 |           3174 |            60.09
+(10 rows)
+
+=== Q1b. Weekday vs weekend by time of day (CASE WHEN buckets) ===
+ day_type |      time_band      | crashes | injury_crash_pct | severe_per_1000 
+----------+---------------------+---------+------------------+-----------------
+ Weekday  | 1 Night (00-05)     |  157729 |            58.91 |          359.64
+ Weekday  | 2 Morning (06-11)   |  158358 |            59.00 |          360.04
+ Weekday  | 3 Afternoon (12-17) |  157622 |            59.05 |          358.97
+ Weekday  | 4 Evening (18-23)   |  158912 |            59.07 |          361.24
+ Weekend  | 1 Night (00-05)     |   63416 |            58.97 |          360.52
+ Weekend  | 2 Morning (06-11)   |   63351 |            58.87 |          358.38
+ Weekend  | 3 Afternoon (12-17) |   62985 |            59.04 |          359.07
+ Weekend  | 4 Evening (18-23)   |   63239 |            59.07 |          360.55
+(8 rows)
+
+=== Q2a. Most dangerous primary causes (INNER JOIN fact -> cause dimension) ===
+             primary_cause              | crashes | fatalities | severe_crashes | severe_per_1000 
+----------------------------------------+---------+------------+----------------+-----------------
+ IMPROPER OVERTAKING/PASSING            |  148031 |      29449 |          53334 |          360.29
+ FAILING TO REDUCE SPEED TO AVOID CRASH |  147719 |      29657 |          53160 |          359.87
+ FAILING TO YIELD RIGHT-OF-WAY          |  147776 |      29680 |          53139 |          359.59
+ FOLLOWING TOO CLOSELY                  |  147163 |      29398 |          52748 |          358.43
+(4 rows)
+
+=== Q2b. Primary + secondary cause pairs (same dimension joined twice = role-playing) ===
+             primary_cause              |        secondary_cause        | severe_crashes 
+----------------------------------------+-------------------------------+----------------
+ IMPROPER OVERTAKING/PASSING            | FOLLOWING TOO CLOSELY         |           8984
+ FAILING TO REDUCE SPEED TO AVOID CRASH | IMPROPER OVERTAKING/PASSING   |           8978
+ FAILING TO REDUCE SPEED TO AVOID CRASH | FAILING TO YIELD RIGHT-OF-WAY |           8974
+ FOLLOWING TOO CLOSELY                  | UNABLE TO DETERMINE           |           8935
+ FAILING TO YIELD RIGHT-OF-WAY          | FOLLOWING TOO CLOSELY         |           8928
+ FAILING TO YIELD RIGHT-OF-WAY          | NOT APPLICABLE                |           8924
+ IMPROPER OVERTAKING/PASSING            | IMPROPER OVERTAKING/PASSING   |           8908
+ FAILING TO YIELD RIGHT-OF-WAY          | FAILING TO YIELD RIGHT-OF-WAY |           8895
+ IMPROPER OVERTAKING/PASSING            | UNABLE TO DETERMINE           |           8892
+ IMPROPER OVERTAKING/PASSING            | FAILING TO YIELD RIGHT-OF-WAY |           8883
+(10 rows)
+
+=== Q3a. Weather: injury rate vs the average, and share of damage over $1,500 ===
+         weather          | crashes | injury_crash_pct | relative_risk | over_1500_pct 
+--------------------------+---------+------------------+---------------+---------------
+ BLOWING SAND, SOIL, DIRT |   73982 |            59.14 |          1.00 |         33.53
+ CLEAR                    |   73426 |            59.20 |          1.00 |         33.66
+ SNOW                     |   73913 |            58.93 |          1.00 |         33.16
+ SLEET/HAIL               |   73423 |            59.24 |          1.00 |         33.41
+ OTHER                    |   74033 |            58.90 |          1.00 |         33.28
+ FREEZING RAIN/DRIZZLE    |   74118 |            59.12 |          1.00 |         33.46
+ BLOWING SNOW             |   73910 |            58.86 |          1.00 |         33.39
+ RAIN                     |   73772 |            58.97 |          1.00 |         33.17
+ FOG/SMOKE/HAZE           |   73882 |            59.26 |          1.00 |         33.37
+ CLOUDY/OVERCAST          |   73498 |            58.85 |          1.00 |         33.22
+ SEVERE CROSS WIND GATE   |   74099 |            58.71 |          0.99 |         33.07
+(11 rows)
+
+=== Q3b. Lighting: same measures per lighting condition ===
+        lighting        | crashes | injury_crash_pct 
+------------------------+---------+------------------
+ DARKNESS, LIGHTED ROAD |  147895 |            59.19
+ DAYLIGHT               |  147305 |            59.07
+ DUSK                   |  148122 |            58.95
+ DARKNESS               |  147517 |            58.92
+ DAWN                   |  147381 |            58.87
+(5 rows)
+
+=== J1. INNER JOIN vs LEFT JOIN: how many crashes would an INNER JOIN lose? ===
+          dimension           | inner_join_rows | left_join_rows 
+------------------------------+-----------------+----------------
+ weather_condition            |         1115173 |        1115173
+ damage_category              |         1115172 |        1115173
+ secondary contributory_cause |         1115173 |        1115173
+(3 rows)
+
+=== J2. Dimension rows that no crash uses (LEFT JOIN from the dimension side) ===
+ weather_condition_id | weather_condition_name 
+----------------------+------------------------
+(0 rows)
+
+=== V. The three questions from the saved views (sql/views.sql) ===
+ day_name  | crash_hour | crash_count | injury_crash_pct | injury_rate_rank 
+-----------+------------+-------------+------------------+------------------
+ Saturday  |         20 |        5251 |            60.62 |                1
+ Friday    |          9 |        5318 |            60.53 |                2
+ Saturday  |         18 |        5287 |            60.36 |                3
+ Wednesday |         23 |        5351 |            60.34 |                4
+ Tuesday   |         10 |        5361 |            60.25 |                5
+(5 rows)
+
+        prim_contributory_cause         | crash_count | fatalities | severe_crashes_per_1000 | severity_rank 
+----------------------------------------+-------------+------------+-------------------------+---------------
+ IMPROPER OVERTAKING/PASSING            |      148031 |      29449 |                  360.29 |             1
+ FAILING TO REDUCE SPEED TO AVOID CRASH |      147719 |      29657 |                  359.87 |             2
+ FAILING TO YIELD RIGHT-OF-WAY          |      147776 |      29680 |                  359.59 |             3
+ FOLLOWING TOO CLOSELY                  |      147163 |      29398 |                  358.43 |             4
+(4 rows)
+
+    weather_condition     |   lighting_condition   | crash_count | injury_crash_pct | over_1500_damage_pct | relative_injury_risk 
+--------------------------+------------------------+-------------+------------------+----------------------+----------------------
+ FREEZING RAIN/DRIZZLE    | DARKNESS, LIGHTED ROAD |       12174 |            60.17 |                33.57 |                 1.02
+ FOG/SMOKE/HAZE           | DAYLIGHT               |       12270 |            59.93 |                34.19 |                 1.02
+ BLOWING SAND, SOIL, DIRT | DARKNESS               |       12296 |            59.46 |                33.31 |                 1.01
+ BLOWING SAND, SOIL, DIRT | DARKNESS, LIGHTED ROAD |       12553 |            59.50 |                33.94 |                 1.01
+ BLOWING SAND, SOIL, DIRT | DAYLIGHT               |       12350 |            59.76 |                33.35 |                 1.01
+(5 rows)
+

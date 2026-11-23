@@ -12,6 +12,9 @@ data/*
 !data/raw/
 data/raw/*
 !data/raw/.gitkeep
+!data/clean/
+data/clean/*
+!data/clean/.gitkeep
 *.csv
 *.csv.part
 *.csv.gz
@@ -44,3 +47,6 @@ Thumbs.db
 *.log
 logs/*
 !logs/.gitkeep
+# Phase 3 evidence: the captured test logs in docs/test_logs ARE part of the submission
+!docs/test_logs/
+!docs/test_logs/*.log

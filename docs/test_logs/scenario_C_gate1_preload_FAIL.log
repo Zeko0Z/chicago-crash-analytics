@@ -1,0 +1,70 @@
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=transform | run_id=20261121T132341Z-933c26
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | transform | Start (UTC): 2026-11-21T13:23:41+00:00 | database 127.0.0.1:55432/p3_a
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/p3_a as user 'crash_admin' (attempt 1/1)
+2026-11-21 13:23:41 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'p3_a'
+2026-11-21 13:23:41 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 20,005 rows now
+2026-11-21 13:23:41 UTC | INFO    | transform | Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | transform | STEP 1-2: READ RAW (read-only) + CLEAN (Python rules)
+2026-11-21 13:23:41 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:41 UTC | INFO    | transform | Raw snapshot: 20,005 rows from snapshot2_bad_dates.csv (loaded 2026-11-21 13:23:34.280244+00:00) - read-only
+2026-11-21 13:23:43 UTC | INFO    | transform | Cleaning done in 1.3s: raw 20,005 -> clean 19,612, rejected 393 (of which duplicates 5)
+2026-11-21 13:23:43 UTC | INFO    | transform |   rejected  C03_DUPLICATE_EXACT          3 row(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   rejected  C04_DUPLICATE_ID_CONFLICT    2 row(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   rejected  C05_INVALID_CRASH_DATE       387 row(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   rejected  C06_FUTURE_CRASH_DATE        1 row(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V01_WHITESPACE               3 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V02_LABEL_CASE               1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V03_FLAG_INVALID             1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V04_NUMBER_FORMAT            1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V05_NOT_A_NUMBER             1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V08_SPEED_INVALID            2 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V09_LANES_IMPLAUSIBLE        2 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V11_COORDINATES_INVALID      3 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V12_TIME_PARTS_DERIVED       2 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V13_POLICE_BEFORE_CRASH      1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V15_DIRECTION_INVALID        1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V16_DAMAGE_UNKNOWN           1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform |   fixed     V17_INJURY_TOTAL_DERIVED     1 value(s)
+2026-11-21 13:23:43 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:43 UTC | INFO    | transform | STEP 3: PRE-LOAD VALIDATION (gate 1 - before any database insert)
+2026-11-21 13:23:43 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:43 UTC | INFO    | validate  | Pre-load validation summary:
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P01 clean file exists and is not empty
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P02 header has the expected 48 columns in order
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P03 every record has 48 fields
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P04 required fields are present
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P05 values convert to their PostgreSQL types
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P06 values are inside their allowed domain
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P07 crash_record_id is unique
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P08 row counts reconcile (raw = clean + rejected)
+2026-11-21 13:23:43 UTC | ERROR   | validate  |   [FAIL] P09 rejected rows <= 1.0% of raw rows  <- 1 problem(s), e.g. 393 of 20,005 rows rejected (1.96%) - source format change or cleaning bug?
+2026-11-21 13:23:43 UTC | INFO    | validate  |   [PASS] P10 rejected-rows file is valid
+2026-11-21 13:23:43 UTC | ERROR   | transform | PIPELINE HALTED at pre-load validation: Pre-load validation failed (1 check(s)): P09 rejected rows <= 1.0% of raw rows: 1 problem(s), e.g. ['393 of 20,005 rows rejected (1.96%) - source format change or cleaning bug?']
+2026-11-21 13:23:43 UTC | ERROR   | transform | Nothing was written to core. Fix the cleaning step or the source, then run again.
+2026-11-21 13:23:43 UTC | INFO    | transform | Cleaning report of the FAILED run written: <work>/docs/cleaning_report_failed.md
+2026-11-21 13:23:43 UTC | INFO    | transform | Cleaning report of the FAILED run written: <work>/docs/cleaning_report_failed.json
+2026-11-21 13:23:43 UTC | INFO    | transform | ========================================================================
+2026-11-21 13:23:43 UTC | INFO    | transform | PHASE 3 SUMMARY
+2026-11-21 13:23:43 UTC | INFO    | transform | ------------------------------------------------------------------------
+2026-11-21 13:23:43 UTC | INFO    | transform | Run ID              : 20261121T132341Z-933c26
+2026-11-21 13:23:43 UTC | INFO    | transform | Command             : transform
+2026-11-21 13:23:43 UTC | INFO    | transform | Status              : FAILED
+2026-11-21 13:23:43 UTC | INFO    | transform | Exit code           : 2
+2026-11-21 13:23:43 UTC | INFO    | transform | Duration            : 1.8s
+2026-11-21 13:23:43 UTC | INFO    | transform | Raw rows read       : 20,005
+2026-11-21 13:23:43 UTC | INFO    | transform | Clean rows          : 19,612
+2026-11-21 13:23:43 UTC | INFO    | transform | Rejected rows       : 393 (duplicates 5)
+2026-11-21 13:23:43 UTC | INFO    | transform | Pre-load validation : FAIL
+2026-11-21 13:23:43 UTC | INFO    | transform | Rows loaded in core : n/a
+2026-11-21 13:23:43 UTC | INFO    | transform | Post-load quality   : not run
+2026-11-21 13:23:43 UTC | INFO    | transform | Analytical views    : not run
+2026-11-21 13:23:43 UTC | INFO    | transform | Failed step         : pre_load_validation
+2026-11-21 13:23:43 UTC | INFO    | transform | Error               : PreLoadValidationError: Pre-load validation failed (1 check(s)): P09 rejected rows <= 1.0% of raw rows: 1 problem(s), e.g. ['393 of 20,005 rows rejected (1.96%) - source format change or cleaning bug?']
+2026-11-21 13:23:43 UTC | INFO    | transform | ========================================================================
+EXIT CODE 2

@@ -111,6 +111,11 @@ class Settings:
     ignore_unknown_columns: bool = False
     load_min_row_ratio: float = 0.9
 
+    # --- Phase 3: cleaning / validation ----------------------------------------
+    clean_data_dir: Path = PROJECT_ROOT / "data" / "clean"
+    clean_keep_files: int = 2
+    max_reject_ratio: float = 0.01   # pre-load + post-load threshold: at most 1 % of raw rows rejected
+
     @property
     def db_target(self) -> str:
         """host:port/database - safe to print (no password)."""
@@ -140,6 +145,9 @@ def load_settings(env_file: Path | None = None) -> Settings:
     ratio = _get_float("LOAD_MIN_ROW_RATIO", 0.9)
     if not 0.0 <= ratio <= 1.0:
         raise ConfigError(f"LOAD_MIN_ROW_RATIO must be between 0 and 1, got {ratio}")
+    reject_ratio = _get_float("MAX_REJECT_RATIO", 0.01)
+    if not 0.0 <= reject_ratio <= 1.0:
+        raise ConfigError(f"MAX_REJECT_RATIO must be between 0 and 1, got {reject_ratio}")
 
     return Settings(
         db_host=_get("DB_HOST", "localhost") or "localhost",
@@ -164,4 +172,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         profile_output_dir=_get_path("PROFILE_OUTPUT_DIR", PROJECT_ROOT / "docs"),
         ignore_unknown_columns=_get_bool("IGNORE_UNKNOWN_COLUMNS", False),
         load_min_row_ratio=ratio,
+        clean_data_dir=_get_path("CLEAN_DATA_DIR", PROJECT_ROOT / "data" / "clean"),
+        clean_keep_files=_get_int("CLEAN_KEEP_FILES", 2, minimum=0),
+        max_reject_ratio=reject_ratio,
     )

@@ -1,6 +1,11 @@
-"""Command-line entry point of the Phase 2 ingestion pipeline.
+"""Command-line entry point of the pipeline (Phase 2 ingestion + Phase 3 transform).
 
-Usage (inside Docker, see README):
+Phase 3 commands (service "transform", see scripts/transformation.py):
+    docker compose run --rm transform                 # clean -> validate -> load -> quality gate -> views
+    docker compose run --rm transform quality         # post-load quality checks only
+    docker compose run --rm transform bad-data-test   # Scenario B: planted errors must FAIL and halt
+
+Phase 2 commands (service "ingestion"), inside Docker:
     docker compose run --rm ingestion                 # = run: check -> extract -> load -> profile
     docker compose run --rm ingestion check           # only test source + database connections
     docker compose run --rm ingestion extract         # only download into data/raw
@@ -11,7 +16,7 @@ Usage (inside Docker, see README):
 Usage (directly on your computer, with Python 3.11+):
     python -m scripts.main run
 
-Exit code: 0 = success, 1 = failure (useful for the Phase 3 orchestrator).
+Exit code: 0 = success, 1 = error, 2 = pre-load validation failed, 3 = quality check failed.
 """
 
 from __future__ import annotations
@@ -32,6 +37,8 @@ from .logger import banner, fmt_bytes, fmt_duration, fmt_int, setup_logging, sum
 
 log = logging.getLogger("pipeline")
 
+PHASE3_COMMANDS = {"transform", "quality", "bad-data-test"}
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -50,6 +57,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p_load.add_argument("--skip-profile", action="store_true", help="do not profile after loading")
     p_prof = sub.add_parser("profile", help="profile staging.crashes_raw and write docs/profiling_report.md")
     p_prof.add_argument("--no-notes-update", action="store_true", help="do not update docs/phase2_notes.md")
+    # Phase 3
+    sub.add_parser("transform", help="Phase 3: clean raw -> pre-load validation -> load star schema -> quality gate")
+    sub.add_parser("quality", help="Phase 3: run the post-load quality checks (sql/quality_checks.sql) now")
+    sub.add_parser("bad-data-test", help="Phase 3: Scenario B - planted bad data must be caught (exit 3)")
     args = parser.parse_args(argv)
     if args.command is None:
         args = parser.parse_args(["run", *(argv or [])])
@@ -321,6 +332,10 @@ def main(argv: list[str] | None = None) -> int:
     log_file = setup_logging(settings.log_level, settings.log_dir)
     if log_file:
         log.debug("Logging to %s", log_file)
+    if args.command in PHASE3_COMMANDS:
+        from .transformation import TransformPipeline
+
+        return TransformPipeline(settings, args).execute()
     return Pipeline(settings, args).execute()
 
 

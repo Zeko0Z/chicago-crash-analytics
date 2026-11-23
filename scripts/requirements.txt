@@ -1,4 +1,5 @@
-# Phase 2 ingestion - Python dependencies (installed in the Docker image by the Dockerfile).
+# Pipeline (Phase 2 ingestion + Phase 3 transform) - Python dependencies, installed in the Docker image by the Dockerfile.
+# Phase 3 needs no new package: cleaning uses only the standard library (csv, decimal, datetime, re).
 # Bounded version ranges: reproducible major versions, but security fixes still install.
 requests>=2.32.4,<3          # HTTP download with streaming, timeouts and retries
 psycopg[binary]>=3.2,<4      # PostgreSQL driver (psycopg 3) incl. fast COPY support

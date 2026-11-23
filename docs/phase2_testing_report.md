@@ -100,7 +100,7 @@ These steps need Docker Hub and the full download, which the build environment d
 | # | Command | Expected |
 |---|---|---|
 | 1 | `docker compose up -d` then `docker compose ps` | `crashes_postgres` **healthy**, `crashes_pgadmin` running |
-| 2 | `docker compose build ingestion` | Image `chicago-crashes-ingestion:phase2` built |
+| 2 | `docker compose build ingestion` | Image `chicago-crashes-pipeline:latest` built |
 | 3 | `docker compose run --rm --entrypoint python ingestion -m pytest -q` | `35 passed` |
 | 4 | `docker compose run --rm ingestion check` | Source REACHABLE, header has 49 columns, database CONNECTED, Status SUCCESS |
 | 5 | `docker compose run --rm ingestion` | Download progress lines, `Extraction SUCCESS: ~1,1xx,xxx records`, `Load COMMITTED`, profiling files written, **Status SUCCESS** |

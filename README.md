@@ -1,6 +1,11 @@
 # Chicago Traffic Crash Analytics – Data Engineering Project
 
-> **Status: Phase 2 (ingestion + raw storage + profiling).** Phase 1 built the PostgreSQL schema, the quality checks and a Docker environment with PostgreSQL and pgAdmin. Phase 2 adds a containerised **Python ingestion pipeline**. It downloads the official dataset, stores an untouched copy in the raw layer (`data/raw` + `staging.crashes_raw`), logs every run, and profiles the raw data. Kestra orchestration and cleaning into `core` come in Phase 3. The dashboard comes in Phase 4.
+> **Status: Phase 3 (cleaning + relational model + data quality).**
+> - **Phase 1** built the PostgreSQL schema and a Docker environment with PostgreSQL and pgAdmin.
+> - **Phase 2** added a containerised **Python ingestion pipeline**. It stores an untouched copy of the official dataset in the raw layer (`staging.crashes_raw`).
+> - **Phase 3** adds a **Python cleaning and validation pipeline** that loads a clean **star schema** in `core`. Automated **data quality gates** halt the pipeline on bad data, and SQL JOIN queries and views answer the three questions.
+>
+> Rules and thresholds: [`DATA_QUALITY.md`](DATA_QUALITY.md).
 
 ---
 
@@ -12,6 +17,8 @@ Chicago records about one traffic crash every few minutes. This project builds a
 - Phase 2 technical notes: [`docs/phase2_notes.md`](docs/phase2_notes.md)
 - Phase 2 defense guide: [`docs/phase2_defense_guide.md`](docs/phase2_defense_guide.md)
 - Phase 2 testing report: [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md)
+- **Phase 3 technical notes:** [`docs/phase3_notes.md`](docs/phase3_notes.md) · **data quality rules:** [`DATA_QUALITY.md`](DATA_QUALITY.md) · **ER diagram:** [`docs/er_diagram.png`](docs/er_diagram.png)
+- Phase 3 defense guide (Egyptian Arabic + English): [`docs/phase3_defense_guide.md`](docs/phase3_defense_guide.md) · testing report: [`docs/phase3_testing_report.md`](docs/phase3_testing_report.md) · test logs: [`docs/test_logs/`](docs/test_logs/README.md)
 
 ## 2. Dataset
 
@@ -49,9 +56,10 @@ Each question has a ready SQL view in [`sql/views.sql`](sql/views.sql).
 |---|---|---|---|
 | 1 | Public Dataset / API | Chicago Data Portal publishes crash data as CSV and JSON (Socrata API). | Source |
 | 2 | Python Ingestion | Downloads the CSV export, keeps an untouched copy in `data/raw`, bulk-loads it into `staging`, profiles it. | **2 – built** |
-| 3 | PostgreSQL | Stores raw (`staging`), clean (`core`) and reporting (`analytics`) data. | **1 – built** |
-| 4 | Kestra | Schedules ingestion daily, runs SQL transforms into `core` and quality checks, retries on failure. | 3 |
-| 5 | Dashboard | Shows the three questions as charts using the `analytics` views. | 4 |
+| 3 | Python Transform | Cleans the raw rows, validates them before loading, loads the star schema in `core`, runs the quality gate, refreshes the analytical answers. | **3 – built** |
+| 4 | PostgreSQL | Stores raw (`staging`), clean (`core`: 1 fact + 6 dimensions) and reporting (`analytics` views) data. | **1 – built, 3 – hardened** |
+| 5 | Kestra | Schedules ingestion + transform daily and alerts on a non-zero exit code. | later phase |
+| 6 | Dashboard | Shows the three questions as charts using the `analytics` views. | later phase |
 
 ### Phase 2 data flow
 
@@ -65,17 +73,30 @@ Chicago Data Portal ──HTTPS──> [ingestion container: python -m scripts.m
                      crashes_net (Docker network): host "postgres", port 5432
 ```
 
+### Phase 3 data flow
+
+```
+staging.crashes_raw (read-only) ──> [transform container: python -m scripts.main transform]
+   1. read    5,000 rows per fetch, ordered by crash_record_id (duplicates side by side)
+   2. clean   23 rules -> data/clean/crashes_clean_<run>.csv + crashes_rejected_<run>.csv
+   3. GATE 1  pre-load validation P01-P10            FAIL -> exit 2, database untouched
+   4. load    ONE transaction: COPY -> dimensions -> core.crashes (LEFT JOINs) -> rejected rows
+   5. GATE 2  sql/quality_checks.sql (40 checks)     FAIL -> ROLLBACK, exit 3
+   6. COMMIT -> analytical views queried -> docs/analytics_report.md
+   every run -> staging.cleaning_runs, staging.quality_check_results, docs/*_report.md
+```
+
 ## 5. Technologies
 
 | Tool | Version | Used for |
 |---|---|---|
-| Docker + Docker Compose | Compose **v2.24 or newer** | Running PostgreSQL, pgAdmin and the ingestion job |
+| Docker + Docker Compose | Compose **v2.24 or newer** | Running PostgreSQL, pgAdmin and the two pipeline jobs |
 | PostgreSQL | 16 (`postgres:16-alpine`, official image) | Database (profiling uses PG 16 `pg_input_is_valid`) |
 | pgAdmin 4 | 9.x (`dpage/pgadmin4:9`) | Web UI for the database |
-| Python | 3.12 in Docker (`python:3.12-slim`); 3.11+ to run locally | Ingestion pipeline |
+| Python | 3.12 in Docker (`python:3.12-slim`); 3.11+ to run locally | Ingestion (Phase 2), cleaning + validation + quality (Phase 3) |
 | requests / psycopg 3 / python-dotenv | see [`scripts/requirements.txt`](scripts/requirements.txt) | HTTP download / PostgreSQL driver + COPY / `.env` loading |
-| pytest | 8+ | Unit tests in `tests/` |
-| Kestra | (Phase 3) | Orchestration |
+| pytest | 8+ | 85 unit tests in `tests/` |
+| Kestra | later phase | Orchestration |
 | Dashboard tool | to be chosen in Phase 4 (e.g. Metabase or Apache Superset) | Visualization |
 | Git + GitHub | – | Version control |
 
@@ -83,38 +104,48 @@ Chicago Data Portal ──HTTPS──> [ingestion container: python -m scripts.m
 
 ```
 chicago-crash-analytics/
-├── Dockerfile                   # [P2] image of the ingestion job (python:3.12-slim)
-├── docker-compose.yml           # postgres + pgadmin [P1] + ingestion [P2]
+├── Dockerfile                   # [P2/P3] one pipeline image (python:3.12-slim) for ingestion + transform
+├── docker-compose.yml           # postgres + pgadmin [P1] + ingestion [P2] + transform [P3]
+├── DATA_QUALITY.md              # [P3] every quality rule, threshold, failure behaviour, PASS/FAIL logs
 ├── .env.example                 # template for your local .env (no real secrets)
 ├── .dockerignore / .gitignore
 ├── README.md
-├── scripts/                     # [P2] Python ingestion package
-│   ├── main.py                  #   CLI: run | check | extract | load | profile
-│   ├── config.py                #   settings from environment / .env
-│   ├── logger.py                #   console + file logging, run summary
-│   ├── columns.py               #   49-column contract, header mapping
-│   ├── extract.py               #   API pre-flight + streamed CSV download + validation
-│   ├── database.py              #   psycopg 3 connection, run log, advisory lock
-│   ├── load_staging.py          #   full refresh with COPY in one transaction
-│   ├── profiling.py             #   read-only data profiling
+├── scripts/                     # Python package
+│   ├── main.py                  #   CLI: run | check | extract | load | profile | transform | quality | bad-data-test
+│   ├── config.py / logger.py / columns.py / database.py          [P2, shared]
+│   ├── extract.py / load_staging.py / profiling.py               [P2 ingestion]
+│   ├── cleaning.py              #   [P3] 23 cleaning rules (pure Python, unit-tested)
+│   ├── validation.py            #   [P3] gate 1: pre-load validation P01-P10
+│   ├── load_core.py             #   [P3] one-transaction load of the star schema + quality gate
+│   ├── quality_checks.py        #   [P3] gate 2: runs sql/quality_checks.sql, fail-fast
+│   ├── transformation.py        #   [P3] orchestrator of the transform command, run log, reports
+│   ├── bad_data_test.py         #   [P3] Scenario B: planted errors must be caught (exit 3)
 │   ├── requirements.txt
 │   └── README.md
 ├── sql/
-│   ├── schema.sql               # [P1] schemas, tables, keys, indexes (runs automatically)
+│   ├── schema.sql               # [P1] schemas, fact + 6 dimension tables, PK/FK/CHECK (runs automatically)
 │   ├── views.sql                # [P1] analytics views for Q1–Q3 (runs automatically)
-│   ├── quality_checks.sql       # [P1] 20 data quality checks
 │   ├── ingestion_runs.sql       # [P2] run log table staging.ingestion_runs
-│   └── verify_raw_load.sql      # [P2] verification queries for the raw load
-├── tests/                       # [P2] unit tests (no database or internet needed)
+│   ├── verify_raw_load.sql      # [P2] verification queries for the raw load
+│   ├── phase3_schema.sql        # [P3] extra constraints + audit tables (runs automatically)
+│   ├── transformations.sql      # [P3] clean file -> dimensions -> fact (named steps, LEFT JOINs)
+│   ├── quality_checks.sql       # [P3] 40 post-load checks with thresholds and PASS/FAIL
+│   ├── analytical_queries.sql   # [P3] documented JOIN / GROUP BY / HAVING / CASE queries for Q1–Q3
+│   └── relationships.sql        # [P3] demo: list every PK/FK/CHECK + raw vs clean counts
+├── tests/                       # unit tests (no database or internet needed): P2 + P3
 ├── docs/
 │   ├── proposal.md / proposal.pdf, architecture.png/.svg, data_dictionary.md, video_script.md   [P1]
-│   ├── phase2_notes.md          # [P2] technical notes
-│   ├── phase2_defense_guide.md  # [P2] questions and answers for the lab evaluation
-│   ├── phase2_testing_report.md # [P2] what was tested and how
-│   └── profiling_report.md/.json# [P2] generated by the profiler (after your first run)
-├── data/raw/                    # [P2] landing zone for downloaded CSV files (ignored by Git)
-├── logs/                        # [P2] ingestion.log, runs.jsonl (ignored by Git)
-└── flows/README.md              # plan for the Phase 3 Kestra flows
+│   ├── phase2_notes.md, phase2_defense_guide.md, phase2_testing_report.md                       [P2]
+│   ├── phase3_notes.md          # [P3] technical notes (11 sections)
+│   ├── phase3_defense_guide.md  # [P3] Egyptian Arabic + English, every topic the TA can ask
+│   ├── phase3_testing_report.md # [P3] what was tested and how
+│   ├── er_diagram.png/.svg/.dot # [P3] ER diagram
+│   ├── test_logs/               # [P3] real PASS/FAIL console logs (sandbox, synthetic data)
+│   └── *_report.md/.json        # generated by the pipeline: profiling, cleaning, quality, analytics, bad-data test
+├── data/raw/                    # [P2] downloaded CSV files (ignored by Git)
+├── data/clean/                  # [P3] cleaned + rejected CSV files before loading (ignored by Git)
+├── logs/                        # ingestion.log, runs.jsonl (ignored by Git)
+└── flows/README.md              # plan for the Kestra flows (later phase)
 ```
 
 ## 7. Prerequisites
@@ -160,6 +191,8 @@ The `.env` file holds your passwords. It stays on your computer and is **never c
    | `LOAD_MIN_ROW_RATIO` | 0.9 | Refuse a file with fewer rows than 90 % of the current snapshot |
    | `IGNORE_UNKNOWN_COLUMNS` | false | If the City adds a column: stop (false) or skip it (true) |
    | `LOG_LEVEL` | INFO | Console log level |
+   | `MAX_REJECT_RATIO` | 0.01 | Phase 3: stop when more than 1 % of raw rows are rejected (gate 1 P09 + check RC05) |
+   | `CLEAN_KEEP_FILES` | 2 | Phase 3: cleaned / rejected CSV files kept in `data/clean` |
    | `DB_HOST` / `DB_PORT` | localhost / `POSTGRES_PORT` | Only for running Python **outside** Docker |
 
 5. Check that Git ignores the file:
@@ -226,9 +259,8 @@ docker compose exec postgres psql -c "SELECT count(*) FROM staging.crashes_raw;"
 # Full verification: rows, source file, load time, last runs, reconciliation, TEXT types, sample rows
 docker compose exec postgres psql -f /sql/verify_raw_load.sql
 
-# Phase 1 data quality checks (the staging checks A01-A06 now run on real data;
-# C01 fails until Phase 3 fills core.crashes - that is expected)
-docker compose exec postgres psql -f /sql/quality_checks.sql
+# Phase 3 post-load quality checks (after `transform`; see section 14)
+docker compose exec postgres psql -c "SET search_path TO core, staging, public" -f /sql/quality_checks.sql
 ```
 
 In **pgAdmin** (http://localhost:5050): **Servers → Chicago Crashes (Docker) → Databases → chicago_crashes → Schemas → staging → Tables → crashes_raw** → right-click → **View/Edit Data → First 100 Rows**. Or open **Tools → Query Tool** and run:
@@ -253,7 +285,84 @@ It only reads `staging.crashes_raw`. It writes:
 
 **Commit these files after your first real run.** They are the verified profiling results for the submission.
 
-## 14. Run the tests
+## 14. Phase 3 – run the cleaning, modeling and quality pipeline
+
+Prerequisite: `staging.crashes_raw` holds the raw snapshot (section 11). If it is empty, `transform` stops at once with a clear message (exit 1). Then:
+
+```bash
+docker compose build transform               # same image as ingestion (rebuild after code changes)
+docker compose run --rm transform            # Scenario A: clean -> gate 1 -> load -> gate 2 -> views
+```
+
+What happens (full details in [`docs/phase3_notes.md`](docs/phase3_notes.md)):
+
+1. The raw rows are read **read-only**, ordered by `crash_record_id`, 5,000 at a time (constant memory).
+2. **Cleaning** (23 rules, [`DATA_QUALITY.md`](DATA_QUALITY.md) §2) writes `data/clean/crashes_clean_<run>.csv` and `crashes_rejected_<run>.csv`.
+3. **Gate 1 – pre-load validation** (P01–P10) checks columns, types, required fields, uniqueness and `raw = clean + rejected`. FAIL → **exit 2**, nothing is loaded.
+4. **Load in one transaction**: COPY into a typed temp table, then new labels into the 6 dimensions, then `core.crashes` (TRUNCATE + INSERT with LEFT JOINs), then rejected rows into `staging.crashes_rejected`.
+5. **Gate 2 – 40 post-load SQL checks** (PK, FK, null thresholds, numeric ranges, raw vs clean) run **before COMMIT**. A mandatory FAIL → **ROLLBACK**, **exit 3**, and the old data stays.
+6. Only after a PASS: COMMIT, then the analytical views are queried.
+
+| Command | What it does | Exit code |
+|---|---|---|
+| `docker compose run --rm transform` | full Phase 3 pipeline (Scenario A) | 0 ok · 2 gate 1 · 3 gate 2 · 1 error |
+| `docker compose run --rm transform quality` | post-load quality checks on the current data | 0 / 3 |
+| `docker compose run --rm transform bad-data-test` | Scenario B: planted bad data, must FAIL and halt | **3 = expected** |
+
+Duration on 1.1 M rows (sandbox test, synthetic data): 2 min 47 s in total — cleaning 1 min 17 s, pre-load validation 23 s, load + quality gate 1 min 3 s. Peak memory: 43 MB (the rows are streamed, never held in memory together). Expect different times on your PC.
+
+Generated outputs (commit them after your real run):
+
+| File | Content |
+|---|---|
+| `docs/cleaning_report.md` | raw → clean → rejected counts and values fixed per rule |
+| `docs/quality_report.md` | PASS/FAIL table of the quality gate |
+| `docs/analytics_report.md` | top answers for Q1–Q3 |
+| `docs/bad_data_test_report.md` | result of Scenario B |
+| `docs/cleaning_report_failed.md`, `docs/quality_report_failed.md` | only after a failed run: the evidence of that run (the last good reports are not overwritten) |
+| `docs/phase3_notes.md` | the two summary blocks are filled in |
+
+In the database the same information is in `staging.cleaning_runs`, `staging.crashes_rejected` and `staging.quality_check_results`.
+
+## 15. Verify the relational model (PK / FK / raw vs clean)
+
+```bash
+docker compose exec postgres psql -f /sql/relationships.sql   # every PK, FK, CHECK + raw vs clean counts
+docker compose exec postgres psql -c "SELECT count(*) FROM core.crashes;"
+docker compose exec postgres psql -c "SELECT run_id, status, raw_rows, clean_rows, rejected_rows FROM staging.cleaning_runs ORDER BY started_at DESC LIMIT 3;"
+```
+
+In **pgAdmin**: **chicago_crashes → Schemas → core → Tables → crashes → Constraints** shows the primary key, the 7 foreign keys and the CHECK constraints. The ER diagram is [`docs/er_diagram.png`](docs/er_diagram.png).
+
+## 16. Analytical SQL (JOINs and views for the three questions)
+
+```bash
+docker compose exec postgres psql -f /sql/analytical_queries.sql     # documented JOIN / GROUP BY / HAVING / CASE queries
+docker compose exec postgres psql -c "SELECT * FROM analytics.v_q1_injury_rate_by_day_hour ORDER BY injury_rate_rank LIMIT 5;"
+docker compose exec postgres psql -c "SELECT * FROM analytics.v_q2_cause_severity ORDER BY severity_rank LIMIT 5;"
+docker compose exec postgres psql -c "SELECT * FROM analytics.v_q3_weather_lighting_risk ORDER BY relative_injury_risk DESC LIMIT 5;"
+```
+
+Each query in `analytical_queries.sql` states what it calculates, which tables it uses, why the JOIN is needed (or why none is needed), and which question it answers.
+
+## 17. Data quality testing (PASS / FAIL)
+
+```powershell
+docker compose run --rm transform                 # Scenario A -> every mandatory check PASS, exit 0
+docker compose run --rm transform bad-data-test   # Scenario B -> FAIL + "PIPELINE HALTED", exit 3
+echo $LASTEXITCODE                                # PowerShell: 3
+```
+
+**Scenario B** never touches the real data. It works on three isolated copies:
+- a corrupted copy of 200 clean rows, which Gate 1 must catch;
+- a separate schema `qa_test` with 1,000 copied rows and planted errors (duplicate PK, negative injuries, orphan FK), which Gate 2 must catch;
+- a constrained copy of the fact table, where PostgreSQL must reject the same rows.
+
+At the end `qa_test` is dropped, and the log confirms the production row counts are unchanged.
+
+Every rule, threshold and example log is in [`DATA_QUALITY.md`](DATA_QUALITY.md). The sandbox logs are in [`docs/test_logs/`](docs/test_logs/README.md).
+
+## 18. Run the tests
 
 The unit tests need no database and no internet:
 
@@ -262,9 +371,9 @@ docker compose run --rm --entrypoint python ingestion -m pytest -q    # inside D
 python -m pytest -q                                                    # or locally (Python 3.11+)
 ```
 
-What was tested, and how, is in [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md).
+85 tests: the Phase 2 ingestion tests plus Phase 3 `test_cleaning.py` (every rule), `test_validation.py` (gate 1 PASS/FAIL) and `test_data_quality.py` (gate 2 fail-fast logic, SQL structure). What was tested, and how: [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md), [`docs/phase3_testing_report.md`](docs/phase3_testing_report.md).
 
-## 15. Access pgAdmin
+## 19. Access pgAdmin
 
 1. Open **http://localhost:5050** (or your `PGADMIN_PORT`).
 2. Log in with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` from your `.env`.
@@ -286,7 +395,7 @@ To add the server manually (**Object → Register → Server**):
 
 Why `postgres` and not `localhost`? pgAdmin and the ingestion job each run in their own container. Inside a container, `localhost` means that container itself. All containers share the `crashes_net` network, where the database is reachable by its service name `postgres`.
 
-## 16. Run the Python scripts without Docker (optional)
+## 20. Run the Python scripts without Docker (optional)
 
 ```bash
 python -m venv .venv
@@ -294,9 +403,10 @@ python -m venv .venv
 pip install -r scripts/requirements.txt
 python -m scripts.main check            # uses DB_HOST=localhost and POSTGRES_PORT from .env
 python -m scripts.main run
+python -m scripts.main transform        # Phase 3
 ```
 
-## 17. Stop the containers and how volumes work
+## 21. Stop the containers and how volumes work
 
 ```bash
 docker compose stop        # pause the containers, keep everything
@@ -307,23 +417,24 @@ docker compose down -v     # ⚠ remove containers AND volumes = delete all data
 
 * PostgreSQL stores its files in the named volume **`crashes_postgres_data`** (`/var/lib/postgresql/data`). pgAdmin stores its settings in **`crashes_pgadmin_data`**.
 * Volumes live outside the containers, so `down` + `up -d` keeps your 1.1 M rows. Only `down -v` deletes them.
-* The ingestion job uses **bind mounts** instead: `./data/raw`, `./logs` and `./docs` on your computer. Its files stay there after the container exits.
-* `sql/schema.sql`, `sql/views.sql` and `sql/ingestion_runs.sql` run **only when the data volume is empty**. To apply them by hand:
+* The pipeline jobs use **bind mounts** instead: `./data/raw` (ingestion), `./data/clean` (transform), `./logs` and `./docs` on your computer. Their files stay there after the container exits.
+* `sql/schema.sql`, `sql/views.sql`, `sql/ingestion_runs.sql` and `sql/phase3_schema.sql` run **only when the data volume is empty**. A volume from Phase 1 or 2 is upgraded automatically: `transform` applies `phase3_schema.sql` (idempotent) at every run. To apply the files by hand:
   ```bash
   docker compose exec postgres psql -f /sql/schema.sql
   docker compose exec postgres psql -f /sql/views.sql
   ```
 * PostgreSQL saves `POSTGRES_PASSWORD` only on the first start. Changing `.env` later does not change the password of an existing volume.
 
-## 18. Security notes
+## 22. Security notes
 
 * Credentials come only from `.env`, and nothing secret is in Git. The ingestion container receives only the database variables it needs (no pgAdmin password).
 * Ports are bound to `127.0.0.1`, so other computers on your network cannot reach the database or pgAdmin.
 * PostgreSQL uses `scram-sha-256` password authentication.
-* The ingestion container runs as a non-root user. The `/sql` folder is mounted read-only into `postgres`.
+* The pipeline containers run as a non-root user. The `/sql` folder is mounted read-only into `postgres`.
+* The bad-data test uses its own schema `qa_test`. It never writes to `core` or `staging.crashes_raw`, and it drops `qa_test` at the end.
 * Raw data files and logs are excluded from Git (`data/raw/*`, `logs/*`, `*.csv`).
 
-## 19. Troubleshooting
+## 23. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -338,16 +449,27 @@ docker compose down -v     # ⚠ remove containers AND volumes = delete all data
 | `Another load is running right now` | Wait for the other run to finish (advisory lock). |
 | Git Bash turns `/sql/...` into `C:/Program Files/Git/sql/...` | Use PowerShell or CMD, or write `//sql/verify_raw_load.sql` in Git Bash. |
 | Linux: `Permission denied` in `data/raw` or `logs` | The container user is uid 1000: `sudo chown -R 1000:1000 data logs docs`. |
+| `transform`: exit code 2, `PIPELINE HALTED at pre-load validation` | Gate 1 found a problem in the cleaned file (see the `[FAIL] Pnn` line). Nothing was loaded. Often a format change in a new raw snapshot. |
+| `transform`: exit code 3, `The load was ROLLED BACK` | A mandatory post-load check failed (see the `[FAIL]` lines and `docs/quality_report_failed.md`). `core` still has the previous good data. |
+| `quality`: `RC06 ... FAIL` | A new raw snapshot was ingested but not transformed yet. Run `docker compose run --rm transform`. |
+| `transform`: `staging.crashes_raw is empty` (exit 1) | Phase 2 has not loaded the raw data yet: `docker compose run --rm ingestion`, then run `transform` again. |
+| `bad-data-test`: `No clean file in data/clean` | Run Scenario A (`docker compose run --rm transform`) first. |
+| `[WARN]` lines | Warning rules (NR10, NL08, CV04) never halt the pipeline. They report known source issues. |
 
-## 20. Windows quick reference (PowerShell, from the project folder)
+## 24. Windows quick reference (PowerShell, from the project folder)
 
 ```powershell
 copy .env.example .env                                   # then edit .env (passwords)
 docker compose up -d                                     # PostgreSQL + pgAdmin
 docker compose ps                                        # wait for "healthy"
-docker compose build ingestion                           # build the Python image
+docker compose build transform                           # build the pipeline image (ingestion + transform)
 docker compose run --rm ingestion check                  # test source + database
-docker compose run --rm ingestion                        # full pipeline
+docker compose run --rm ingestion                        # Phase 2: raw ingestion
+docker compose run --rm transform                        # Phase 3: clean -> validate -> star schema -> quality gate
+docker compose run --rm transform bad-data-test          # Phase 3: Scenario B (exit 3 expected)
+echo $LASTEXITCODE
+docker compose exec postgres psql -f /sql/relationships.sql
+docker compose exec postgres psql -f /sql/analytical_queries.sql
 docker compose exec postgres psql -f /sql/verify_raw_load.sql
 docker compose exec postgres psql -c "SELECT count(*) FROM staging.crashes_raw;"
 docker compose run --rm ingestion profile                # profiling only
@@ -356,15 +478,15 @@ Get-Content logs\ingestion.log -Tail 40                  # last log lines
 docker compose down                                      # stop (data is kept)
 ```
 
-## 21. Roadmap
+## 25. Roadmap
 
 | Phase | Deliverable |
 |---|---|
 | 1 | Proposal, architecture, schema, Docker environment ✔ |
-| **2** | **Python ingestion into `staging`, raw landing files, run log, profiling ✔ ← this submission** |
-| 3 | Kestra flows: daily ingestion, quality checks, transformation into `core` (see `flows/README.md`) |
-| 4 | Dashboard on top of the `analytics` views |
+| 2 | Python ingestion into `staging`, raw landing files, run log, profiling ✔ |
+| **3** | **Python cleaning + pre-load validation, star schema in `core`, JOIN queries and views, automated quality gates, PASS/FAIL tests ✔ ← this submission** |
+| later | Kestra flows (daily ingestion + transform, alert on non-zero exit, see `flows/README.md`) and the dashboard on the `analytics` views |
 
-## 22. Data licence and attribution
+## 26. Data licence and attribution
 
 Data: City of Chicago, *Traffic Crashes – Crashes*, provided under the Terms of Use linked on the dataset page (https://data.cityofchicago.org/d/85ca-t3if). The data are provisional and may change as reports are amended.
