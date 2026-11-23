@@ -7,6 +7,7 @@
 | Schema | Object | Type | Rows (target) | Purpose |
 |---|---|---|---|---|
 | `staging` | `crashes_raw` | table | ~1.1 M | Raw landing copy of the source. All columns `TEXT`, no constraints. |
+| `staging` | `ingestion_runs` | table | 1 per run | **Phase 2.** Run log of the Python ingestion pipeline (status, timings, counts, checksum, error). |
 | `core` | `crashes` | table | ~1.1 M | One cleaned, typed row per crash. Main fact table. |
 | `core` | `weather_condition` | lookup | 12 | Weather labels |
 | `core` | `lighting_condition` | lookup | small | Lighting labels |
@@ -20,7 +21,7 @@
 | `analytics` | `v_q3_weather_lighting_risk` | view | – | Answers Question 3 |
 | `analytics` | `v_monthly_trend` | view | – | Monthly totals for dashboard trend charts |
 
-Row counts for `staging`/`core` are targets based on the source (1,112,485 crashes on 12 Nov 2026). The tables are empty in Phase 1 – loading starts in Phase 2. The 12 weather labels, 40 primary-cause labels and 3 damage labels were verified with grouped API queries; the other lookup sizes will be confirmed after the first load.
+Row counts for `staging`/`core` are targets based on the source (1,112,485 crashes on 12 Nov 2026; 1,115,182 on 21 Nov 2026). Phase 2 fills `staging.crashes_raw` and `staging.ingestion_runs`; `core` is filled in Phase 3. The 12 weather labels, 40 primary-cause labels and 3 damage labels were verified with grouped API queries; the other lookup sizes will be confirmed after the first load.
 
 ### Relationships (entity–relationship summary)
 
@@ -56,6 +57,31 @@ Raw copy of the source. Each of the 49 published source columns has a `TEXT` col
 | *49 source columns* | `TEXT` | Exact source values, not cleaned. One exception: the CSV header `NOT_RIGHT_OF_WAY_I` is called `private_property_i` in the API; we store it as `not_right_of_way_i`. |
 | `_source_file` | `TEXT` | File name or API URL the row came from (lineage). |
 | `_loaded_at` | `TIMESTAMPTZ` | Load time, default `now()`. |
+
+**Phase 2 loading rules** (`scripts/load_staging.py`): CSV columns are matched to table columns **by header name** (the export order differs from the table order). Values are copied unchanged; an empty CSV field is stored as `NULL`. Each run replaces the whole table in one transaction (full refresh), so `_source_file` and `_loaded_at` are the same for all rows of a snapshot.
+
+---
+
+## 2b. `staging.ingestion_runs` (Phase 2)
+
+One row per pipeline run. DDL: [`sql/ingestion_runs.sql`](../sql/ingestion_runs.sql). Written by `scripts/database.py`.
+
+| Column | Type | Description |
+|---|---|---|
+| `run_id` | `TEXT` **PK** | UTC start time + random part, e.g. `20261121T094512Z-3f9a1c`. Also part of the landing file name. |
+| `command` | `TEXT` | `run`, `load`, `profile` or `check` |
+| `status` | `TEXT` | `RUNNING`, `SUCCESS` or `FAILED` (CHECK constraint) |
+| `started_at` / `finished_at` | `TIMESTAMPTZ` | Start and end of the run |
+| `duration_seconds` | `NUMERIC(10,1)` | Run time |
+| `source_url` | `TEXT` | CSV export URL |
+| `source_status` | `TEXT` | Result of the API pre-flight check |
+| `source_row_count` | `BIGINT` | Row count reported by the API at the start |
+| `source_file` | `TEXT` | Landing file name in `data/raw` (= `_source_file`) |
+| `file_bytes` / `file_sha256` | `BIGINT` / `TEXT` | Size and SHA-256 checksum of the untouched landing file |
+| `records_fetched` | `BIGINT` | Records in the landing file |
+| `rows_loaded` | `BIGINT` | Rows in `staging.crashes_raw` after the load |
+| `rows_replaced` | `BIGINT` | Rows of the previous snapshot |
+| `error_message` | `TEXT` | Error type and message if the run failed |
 
 ---
 

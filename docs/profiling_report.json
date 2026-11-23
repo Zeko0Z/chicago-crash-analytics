@@ -1,0 +1,1938 @@
+{
+  "generated_at": "2026-11-23T05:17:09+00:00",
+  "table": "staging.crashes_raw",
+  "overview": {
+    "total_rows": 1115837,
+    "source_files": 1,
+    "first_source_file": "crashes_20261123T050910Z-1328e9.csv",
+    "last_source_file": "crashes_20261123T050910Z-1328e9.csv",
+    "first_loaded_at": "2026-11-23 05:15:44.879752+00:00",
+    "last_loaded_at": "2026-11-23 05:15:44.879752+00:00"
+  },
+  "columns": [
+    {
+      "column": "crash_record_id",
+      "expected_type": "text",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 1115837,
+      "max_length": 128
+    },
+    {
+      "column": "crash_date_est_i",
+      "expected_type": "flag Y/N",
+      "null": 1035368,
+      "blank": 0,
+      "missing": 1035368,
+      "missing_pct": 92.79,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "crash_date",
+      "expected_type": "timestamp",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 740350,
+      "max_length": 22
+    },
+    {
+      "column": "posted_speed_limit",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 48,
+      "max_length": 2
+    },
+    {
+      "column": "traffic_control_device",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 61814,
+      "unknown_like_pct": 5.54,
+      "distinct": 19,
+      "max_length": 24
+    },
+    {
+      "column": "device_condition",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 94912,
+      "unknown_like_pct": 8.51,
+      "distinct": 8,
+      "max_length": 24
+    },
+    {
+      "column": "weather_condition",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 73396,
+      "unknown_like_pct": 6.58,
+      "distinct": 12,
+      "max_length": 24
+    },
+    {
+      "column": "lighting_condition",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 56813,
+      "unknown_like_pct": 5.09,
+      "distinct": 6,
+      "max_length": 22
+    },
+    {
+      "column": "first_crash_type",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 18,
+      "max_length": 28
+    },
+    {
+      "column": "trafficway_type",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 43457,
+      "unknown_like_pct": 3.89,
+      "distinct": 20,
+      "max_length": 31
+    },
+    {
+      "column": "lane_cnt",
+      "expected_type": "integer",
+      "null": 916787,
+      "blank": 0,
+      "missing": 916787,
+      "missing_pct": 82.16,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 41,
+      "max_length": 7
+    },
+    {
+      "column": "alignment",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 6,
+      "max_length": 21
+    },
+    {
+      "column": "roadway_surface_cond",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 114040,
+      "unknown_like_pct": 10.22,
+      "distinct": 7,
+      "max_length": 15
+    },
+    {
+      "column": "road_defect",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 235576,
+      "unknown_like_pct": 21.11,
+      "distinct": 7,
+      "max_length": 17
+    },
+    {
+      "column": "report_type",
+      "expected_type": "category",
+      "null": 38515,
+      "blank": 0,
+      "missing": 38515,
+      "missing_pct": 3.45,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 3,
+      "max_length": 26
+    },
+    {
+      "column": "crash_type",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 32
+    },
+    {
+      "column": "intersection_related_i",
+      "expected_type": "flag Y/N",
+      "null": 860037,
+      "blank": 0,
+      "missing": 860037,
+      "missing_pct": 77.08,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "not_right_of_way_i",
+      "expected_type": "flag Y/N",
+      "null": 1066306,
+      "blank": 0,
+      "missing": 1066306,
+      "missing_pct": 95.56,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "hit_and_run_i",
+      "expected_type": "flag Y/N",
+      "null": 765188,
+      "blank": 0,
+      "missing": 765188,
+      "missing_pct": 68.58,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "damage",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 3,
+      "max_length": 13
+    },
+    {
+      "column": "date_police_notified",
+      "expected_type": "timestamp",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 843992,
+      "max_length": 22
+    },
+    {
+      "column": "prim_contributory_cause",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 499078,
+      "unknown_like_pct": 44.73,
+      "distinct": 40,
+      "max_length": 80
+    },
+    {
+      "column": "sec_contributory_cause",
+      "expected_type": "category",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 863206,
+      "unknown_like_pct": 77.36,
+      "distinct": 40,
+      "max_length": 80
+    },
+    {
+      "column": "street_no",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 12089,
+      "max_length": 6
+    },
+    {
+      "column": "street_direction",
+      "expected_type": "category",
+      "null": 4,
+      "blank": 0,
+      "missing": 4,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 4,
+      "max_length": 1
+    },
+    {
+      "column": "street_name",
+      "expected_type": "text",
+      "null": 1,
+      "blank": 0,
+      "missing": 1,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 1680,
+      "max_length": 31
+    },
+    {
+      "column": "beat_of_occurrence",
+      "expected_type": "integer",
+      "null": 5,
+      "blank": 0,
+      "missing": 5,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 278,
+      "max_length": 4
+    },
+    {
+      "column": "photos_taken_i",
+      "expected_type": "flag Y/N",
+      "null": 1099482,
+      "blank": 0,
+      "missing": 1099482,
+      "missing_pct": 98.53,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "statements_taken_i",
+      "expected_type": "flag Y/N",
+      "null": 1088587,
+      "blank": 0,
+      "missing": 1088587,
+      "missing_pct": 97.56,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "dooring_i",
+      "expected_type": "flag Y/N",
+      "null": 1112246,
+      "blank": 0,
+      "missing": 1112246,
+      "missing_pct": 99.68,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "work_zone_i",
+      "expected_type": "flag Y/N",
+      "null": 1109913,
+      "blank": 0,
+      "missing": 1109913,
+      "missing_pct": 99.47,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "work_zone_type",
+      "expected_type": "category",
+      "null": 1111357,
+      "blank": 0,
+      "missing": 1111357,
+      "missing_pct": 99.6,
+      "unknown_like": 632,
+      "unknown_like_pct": 0.06,
+      "distinct": 4,
+      "max_length": 12
+    },
+    {
+      "column": "workers_present_i",
+      "expected_type": "flag Y/N",
+      "null": 1114312,
+      "blank": 0,
+      "missing": 1114312,
+      "missing_pct": 99.86,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 2,
+      "max_length": 1
+    },
+    {
+      "column": "num_units",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 17,
+      "max_length": 2
+    },
+    {
+      "column": "most_severe_injury",
+      "expected_type": "category",
+      "null": 2410,
+      "blank": 0,
+      "missing": 2410,
+      "missing_pct": 0.22,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 5,
+      "max_length": 24
+    },
+    {
+      "column": "injuries_total",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 21,
+      "max_length": 2
+    },
+    {
+      "column": "injuries_fatal",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 5,
+      "max_length": 1
+    },
+    {
+      "column": "injuries_incapacitating",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 10,
+      "max_length": 2
+    },
+    {
+      "column": "injuries_non_incapacitating",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 20,
+      "max_length": 2
+    },
+    {
+      "column": "injuries_reported_not_evident",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 14,
+      "max_length": 2
+    },
+    {
+      "column": "injuries_no_indication",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 51,
+      "max_length": 2
+    },
+    {
+      "column": "injuries_unknown",
+      "expected_type": "integer",
+      "null": 2394,
+      "blank": 0,
+      "missing": 2394,
+      "missing_pct": 0.21,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 1,
+      "max_length": 1
+    },
+    {
+      "column": "crash_hour",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 24,
+      "max_length": 2
+    },
+    {
+      "column": "crash_day_of_week",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 7,
+      "max_length": 1
+    },
+    {
+      "column": "crash_month",
+      "expected_type": "integer",
+      "null": 0,
+      "blank": 0,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 12,
+      "max_length": 2
+    },
+    {
+      "column": "idot_control_no",
+      "expected_type": "text",
+      "null": 2812,
+      "blank": 0,
+      "missing": 2812,
+      "missing_pct": 0.25,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 1112988,
+      "max_length": 10
+    },
+    {
+      "column": "latitude",
+      "expected_type": "decimal",
+      "null": 8761,
+      "blank": 0,
+      "missing": 8761,
+      "missing_pct": 0.79,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 365484,
+      "max_length": 13
+    },
+    {
+      "column": "longitude",
+      "expected_type": "decimal",
+      "null": 8761,
+      "blank": 0,
+      "missing": 8761,
+      "missing_pct": 0.79,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 365478,
+      "max_length": 14
+    },
+    {
+      "column": "location",
+      "expected_type": "point",
+      "null": 8761,
+      "blank": 0,
+      "missing": 8761,
+      "missing_pct": 0.79,
+      "unknown_like": 0,
+      "unknown_like_pct": 0.0,
+      "distinct": 365515,
+      "max_length": 40
+    }
+  ],
+  "duplicates": {
+    "full_row_duplicate_groups": 0,
+    "full_row_extra_rows": 0,
+    "duplicate_id_values": 0,
+    "duplicate_id_extra_rows": 0,
+    "duplicate_ids_with_different_values": 0,
+    "null_crash_record_ids": 0,
+    "sample_duplicate_ids": []
+  },
+  "flags": [
+    {
+      "Y": 70348,
+      "N": 10121,
+      "missing": 1035368,
+      "other": 0,
+      "column": "crash_date_est_i",
+      "missing_pct": 92.79,
+      "other_values": []
+    },
+    {
+      "Y": 243545,
+      "N": 12255,
+      "missing": 860037,
+      "other": 0,
+      "column": "intersection_related_i",
+      "missing_pct": 77.08,
+      "other_values": []
+    },
+    {
+      "Y": 44943,
+      "N": 4588,
+      "missing": 1066306,
+      "other": 0,
+      "column": "not_right_of_way_i",
+      "missing_pct": 95.56,
+      "other_values": []
+    },
+    {
+      "Y": 335508,
+      "N": 15141,
+      "missing": 765188,
+      "other": 0,
+      "column": "hit_and_run_i",
+      "missing_pct": 68.58,
+      "other_values": []
+    },
+    {
+      "Y": 12346,
+      "N": 4009,
+      "missing": 1099482,
+      "other": 0,
+      "column": "photos_taken_i",
+      "missing_pct": 98.53,
+      "other_values": []
+    },
+    {
+      "Y": 22503,
+      "N": 4747,
+      "missing": 1088587,
+      "other": 0,
+      "column": "statements_taken_i",
+      "missing_pct": 97.56,
+      "other_values": []
+    },
+    {
+      "Y": 2433,
+      "N": 1158,
+      "missing": 1112246,
+      "other": 0,
+      "column": "dooring_i",
+      "missing_pct": 99.68,
+      "other_values": []
+    },
+    {
+      "Y": 4480,
+      "N": 1444,
+      "missing": 1109913,
+      "other": 0,
+      "column": "work_zone_i",
+      "missing_pct": 99.47,
+      "other_values": []
+    },
+    {
+      "Y": 1350,
+      "N": 175,
+      "missing": 1114312,
+      "other": 0,
+      "column": "workers_present_i",
+      "missing_pct": 99.86,
+      "other_values": []
+    }
+  ],
+  "categorical": [
+    {
+      "column": "traffic_control_device",
+      "distinct": 19,
+      "top_values": [
+        {
+          "value": "NO CONTROLS",
+          "n": 625418,
+          "pct": 56.05
+        },
+        {
+          "value": "TRAFFIC SIGNAL",
+          "n": 308749,
+          "pct": 27.67
+        },
+        {
+          "value": "STOP SIGN/FLASHER",
+          "n": 110746,
+          "pct": 9.92
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 54090,
+          "pct": 4.85
+        },
+        {
+          "value": "OTHER",
+          "n": 7724,
+          "pct": 0.69
+        },
+        {
+          "value": "YIELD",
+          "n": 1745,
+          "pct": 0.16
+        },
+        {
+          "value": "OTHER REG. SIGN",
+          "n": 1279,
+          "pct": 0.11
+        },
+        {
+          "value": "LANE USE MARKING",
+          "n": 1226,
+          "pct": 0.11
+        },
+        {
+          "value": "PEDESTRIAN CROSSING SIGN",
+          "n": 969,
+          "pct": 0.09
+        },
+        {
+          "value": "OTHER WARNING SIGN",
+          "n": 842,
+          "pct": 0.08
+        }
+      ]
+    },
+    {
+      "column": "device_condition",
+      "distinct": 8,
+      "top_values": [
+        {
+          "value": "NO CONTROLS",
+          "n": 634023,
+          "pct": 56.82
+        },
+        {
+          "value": "FUNCTIONING PROPERLY",
+          "n": 378649,
+          "pct": 33.93
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 86608,
+          "pct": 7.76
+        },
+        {
+          "value": "OTHER",
+          "n": 8304,
+          "pct": 0.74
+        },
+        {
+          "value": "FUNCTIONING IMPROPERLY",
+          "n": 4809,
+          "pct": 0.43
+        },
+        {
+          "value": "NOT FUNCTIONING",
+          "n": 3004,
+          "pct": 0.27
+        },
+        {
+          "value": "WORN REFLECTIVE MATERIAL",
+          "n": 328,
+          "pct": 0.03
+        },
+        {
+          "value": "MISSING",
+          "n": 112,
+          "pct": 0.01
+        }
+      ]
+    },
+    {
+      "column": "weather_condition",
+      "distinct": 12,
+      "top_values": [
+        {
+          "value": "CLEAR",
+          "n": 876177,
+          "pct": 78.52
+        },
+        {
+          "value": "RAIN",
+          "n": 92268,
+          "pct": 8.27
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 69839,
+          "pct": 6.26
+        },
+        {
+          "value": "SNOW",
+          "n": 35103,
+          "pct": 3.15
+        },
+        {
+          "value": "CLOUDY/OVERCAST",
+          "n": 32598,
+          "pct": 2.92
+        },
+        {
+          "value": "OTHER",
+          "n": 3557,
+          "pct": 0.32
+        },
+        {
+          "value": "FREEZING RAIN/DRIZZLE",
+          "n": 2597,
+          "pct": 0.23
+        },
+        {
+          "value": "FOG/SMOKE/HAZE",
+          "n": 1629,
+          "pct": 0.15
+        },
+        {
+          "value": "SLEET/HAIL",
+          "n": 1230,
+          "pct": 0.11
+        },
+        {
+          "value": "BLOWING SNOW",
+          "n": 630,
+          "pct": 0.06
+        }
+      ]
+    },
+    {
+      "column": "lighting_condition",
+      "distinct": 6,
+      "top_values": [
+        {
+          "value": "DAYLIGHT",
+          "n": 715993,
+          "pct": 64.17
+        },
+        {
+          "value": "DARKNESS, LIGHTED ROAD",
+          "n": 241896,
+          "pct": 21.68
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 56813,
+          "pct": 5.09
+        },
+        {
+          "value": "DARKNESS",
+          "n": 51454,
+          "pct": 4.61
+        },
+        {
+          "value": "DUSK",
+          "n": 31224,
+          "pct": 2.8
+        },
+        {
+          "value": "DAWN",
+          "n": 18457,
+          "pct": 1.65
+        }
+      ]
+    },
+    {
+      "column": "first_crash_type",
+      "distinct": 18,
+      "top_values": [
+        {
+          "value": "PARKED MOTOR VEHICLE",
+          "n": 256709,
+          "pct": 23.01
+        },
+        {
+          "value": "REAR END",
+          "n": 241351,
+          "pct": 21.63
+        },
+        {
+          "value": "SIDESWIPE SAME DIRECTION",
+          "n": 175122,
+          "pct": 15.69
+        },
+        {
+          "value": "TURNING",
+          "n": 161631,
+          "pct": 14.49
+        },
+        {
+          "value": "ANGLE",
+          "n": 120377,
+          "pct": 10.79
+        },
+        {
+          "value": "FIXED OBJECT",
+          "n": 50571,
+          "pct": 4.53
+        },
+        {
+          "value": "PEDESTRIAN",
+          "n": 27079,
+          "pct": 2.43
+        },
+        {
+          "value": "PEDALCYCLIST",
+          "n": 19466,
+          "pct": 1.74
+        },
+        {
+          "value": "SIDESWIPE OPPOSITE DIRECTION",
+          "n": 15307,
+          "pct": 1.37
+        },
+        {
+          "value": "REAR TO FRONT",
+          "n": 12780,
+          "pct": 1.15
+        }
+      ]
+    },
+    {
+      "column": "trafficway_type",
+      "distinct": 20,
+      "top_values": [
+        {
+          "value": "NOT DIVIDED",
+          "n": 474512,
+          "pct": 42.53
+        },
+        {
+          "value": "DIVIDED - W/MEDIAN (NOT RAISED)",
+          "n": 172307,
+          "pct": 15.44
+        },
+        {
+          "value": "ONE-WAY",
+          "n": 138777,
+          "pct": 12.44
+        },
+        {
+          "value": "FOUR WAY",
+          "n": 88744,
+          "pct": 7.95
+        },
+        {
+          "value": "PARKING LOT",
+          "n": 75100,
+          "pct": 6.73
+        },
+        {
+          "value": "DIVIDED - W/MEDIAN BARRIER",
+          "n": 61535,
+          "pct": 5.51
+        },
+        {
+          "value": "OTHER",
+          "n": 29883,
+          "pct": 2.68
+        },
+        {
+          "value": "ALLEY",
+          "n": 18296,
+          "pct": 1.64
+        },
+        {
+          "value": "T-INTERSECTION",
+          "n": 17642,
+          "pct": 1.58
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 13574,
+          "pct": 1.22
+        }
+      ]
+    },
+    {
+      "column": "alignment",
+      "distinct": 6,
+      "top_values": [
+        {
+          "value": "STRAIGHT AND LEVEL",
+          "n": 1090844,
+          "pct": 97.76
+        },
+        {
+          "value": "STRAIGHT ON GRADE",
+          "n": 12960,
+          "pct": 1.16
+        },
+        {
+          "value": "CURVE, LEVEL",
+          "n": 7476,
+          "pct": 0.67
+        },
+        {
+          "value": "STRAIGHT ON HILLCREST",
+          "n": 2543,
+          "pct": 0.23
+        },
+        {
+          "value": "CURVE ON GRADE",
+          "n": 1555,
+          "pct": 0.14
+        },
+        {
+          "value": "CURVE ON HILLCREST",
+          "n": 459,
+          "pct": 0.04
+        }
+      ]
+    },
+    {
+      "column": "roadway_surface_cond",
+      "distinct": 7,
+      "top_values": [
+        {
+          "value": "DRY",
+          "n": 819624,
+          "pct": 73.45
+        },
+        {
+          "value": "WET",
+          "n": 139482,
+          "pct": 12.5
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 111111,
+          "pct": 9.96
+        },
+        {
+          "value": "SNOW OR SLUSH",
+          "n": 34649,
+          "pct": 3.11
+        },
+        {
+          "value": "ICE",
+          "n": 7662,
+          "pct": 0.69
+        },
+        {
+          "value": "OTHER",
+          "n": 2929,
+          "pct": 0.26
+        },
+        {
+          "value": "SAND, MUD, DIRT",
+          "n": 380,
+          "pct": 0.03
+        }
+      ]
+    },
+    {
+      "column": "road_defect",
+      "distinct": 7,
+      "top_values": [
+        {
+          "value": "NO DEFECTS",
+          "n": 865977,
+          "pct": 77.61
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 229758,
+          "pct": 20.59
+        },
+        {
+          "value": "RUT, HOLES",
+          "n": 6951,
+          "pct": 0.62
+        },
+        {
+          "value": "OTHER",
+          "n": 5818,
+          "pct": 0.52
+        },
+        {
+          "value": "WORN SURFACE",
+          "n": 4750,
+          "pct": 0.43
+        },
+        {
+          "value": "SHOULDER DEFECT",
+          "n": 1761,
+          "pct": 0.16
+        },
+        {
+          "value": "DEBRIS ON ROADWAY",
+          "n": 822,
+          "pct": 0.07
+        }
+      ]
+    },
+    {
+      "column": "report_type",
+      "distinct": 3,
+      "top_values": [
+        {
+          "value": "NOT ON SCENE (DESK REPORT)",
+          "n": 600182,
+          "pct": 53.79
+        },
+        {
+          "value": "ON SCENE",
+          "n": 476900,
+          "pct": 42.74
+        },
+        {
+          "value": null,
+          "n": 38515,
+          "pct": 3.45
+        },
+        {
+          "value": "AMENDED",
+          "n": 240,
+          "pct": 0.02
+        }
+      ]
+    },
+    {
+      "column": "crash_type",
+      "distinct": 2,
+      "top_values": [
+        {
+          "value": "NO INJURY / DRIVE AWAY",
+          "n": 812332,
+          "pct": 72.8
+        },
+        {
+          "value": "INJURY AND / OR TOW DUE TO CRASH",
+          "n": 303505,
+          "pct": 27.2
+        }
+      ]
+    },
+    {
+      "column": "damage",
+      "distinct": 3,
+      "top_values": [
+        {
+          "value": "OVER $1,500",
+          "n": 724214,
+          "pct": 64.9
+        },
+        {
+          "value": "$501 - $1,500",
+          "n": 270805,
+          "pct": 24.27
+        },
+        {
+          "value": "$500 OR LESS",
+          "n": 120818,
+          "pct": 10.83
+        }
+      ]
+    },
+    {
+      "column": "prim_contributory_cause",
+      "distinct": 40,
+      "top_values": [
+        {
+          "value": "UNABLE TO DETERMINE",
+          "n": 441527,
+          "pct": 39.57
+        },
+        {
+          "value": "FAILING TO YIELD RIGHT-OF-WAY",
+          "n": 124855,
+          "pct": 11.19
+        },
+        {
+          "value": "FOLLOWING TOO CLOSELY",
+          "n": 105801,
+          "pct": 9.48
+        },
+        {
+          "value": "NOT APPLICABLE",
+          "n": 57551,
+          "pct": 5.16
+        },
+        {
+          "value": "IMPROPER OVERTAKING/PASSING",
+          "n": 56825,
+          "pct": 5.09
+        },
+        {
+          "value": "FAILING TO REDUCE SPEED TO AVOID CRASH",
+          "n": 46630,
+          "pct": 4.18
+        },
+        {
+          "value": "IMPROPER BACKING",
+          "n": 41345,
+          "pct": 3.71
+        },
+        {
+          "value": "DRIVING SKILLS/KNOWLEDGE/EXPERIENCE",
+          "n": 39467,
+          "pct": 3.54
+        },
+        {
+          "value": "IMPROPER LANE USAGE",
+          "n": 39223,
+          "pct": 3.52
+        },
+        {
+          "value": "IMPROPER TURNING/NO SIGNAL",
+          "n": 37516,
+          "pct": 3.36
+        }
+      ]
+    },
+    {
+      "column": "sec_contributory_cause",
+      "distinct": 40,
+      "top_values": [
+        {
+          "value": "NOT APPLICABLE",
+          "n": 464321,
+          "pct": 41.61
+        },
+        {
+          "value": "UNABLE TO DETERMINE",
+          "n": 398885,
+          "pct": 35.75
+        },
+        {
+          "value": "FAILING TO REDUCE SPEED TO AVOID CRASH",
+          "n": 39822,
+          "pct": 3.57
+        },
+        {
+          "value": "FAILING TO YIELD RIGHT-OF-WAY",
+          "n": 37311,
+          "pct": 3.34
+        },
+        {
+          "value": "DRIVING SKILLS/KNOWLEDGE/EXPERIENCE",
+          "n": 35127,
+          "pct": 3.15
+        },
+        {
+          "value": "FOLLOWING TOO CLOSELY",
+          "n": 29402,
+          "pct": 2.63
+        },
+        {
+          "value": "IMPROPER OVERTAKING/PASSING",
+          "n": 17721,
+          "pct": 1.59
+        },
+        {
+          "value": "IMPROPER LANE USAGE",
+          "n": 15786,
+          "pct": 1.41
+        },
+        {
+          "value": "IMPROPER TURNING/NO SIGNAL",
+          "n": 11929,
+          "pct": 1.07
+        },
+        {
+          "value": "WEATHER",
+          "n": 11899,
+          "pct": 1.07
+        }
+      ]
+    },
+    {
+      "column": "street_direction",
+      "distinct": 4,
+      "top_values": [
+        {
+          "value": "W",
+          "n": 401534,
+          "pct": 35.99
+        },
+        {
+          "value": "S",
+          "n": 370020,
+          "pct": 33.16
+        },
+        {
+          "value": "N",
+          "n": 269377,
+          "pct": 24.14
+        },
+        {
+          "value": "E",
+          "n": 74902,
+          "pct": 6.71
+        },
+        {
+          "value": null,
+          "n": 4,
+          "pct": 0.0
+        }
+      ]
+    },
+    {
+      "column": "work_zone_type",
+      "distinct": 4,
+      "top_values": [
+        {
+          "value": null,
+          "n": 1111357,
+          "pct": 99.6
+        },
+        {
+          "value": "CONSTRUCTION",
+          "n": 3108,
+          "pct": 0.28
+        },
+        {
+          "value": "UNKNOWN",
+          "n": 632,
+          "pct": 0.06
+        },
+        {
+          "value": "MAINTENANCE",
+          "n": 467,
+          "pct": 0.04
+        },
+        {
+          "value": "UTILITY",
+          "n": 273,
+          "pct": 0.02
+        }
+      ]
+    },
+    {
+      "column": "most_severe_injury",
+      "distinct": 5,
+      "top_values": [
+        {
+          "value": "NO INDICATION OF INJURY",
+          "n": 950916,
+          "pct": 85.22
+        },
+        {
+          "value": "NONINCAPACITATING INJURY",
+          "n": 90135,
+          "pct": 8.08
+        },
+        {
+          "value": "REPORTED, NOT EVIDENT",
+          "n": 53236,
+          "pct": 4.77
+        },
+        {
+          "value": "INCAPACITATING INJURY",
+          "n": 17981,
+          "pct": 1.61
+        },
+        {
+          "value": null,
+          "n": 2410,
+          "pct": 0.22
+        },
+        {
+          "value": "FATAL",
+          "n": 1159,
+          "pct": 0.1
+        }
+      ]
+    }
+  ],
+  "types": [
+    {
+      "column": "posted_speed_limit",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "lane_cnt",
+      "expected_type": "integer",
+      "non_null": 199050,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "street_no",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "beat_of_occurrence",
+      "expected_type": "integer",
+      "non_null": 1115832,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "num_units",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_total",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_fatal",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_incapacitating",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_non_incapacitating",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_reported_not_evident",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_no_indication",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "injuries_unknown",
+      "expected_type": "integer",
+      "non_null": 1113443,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "crash_hour",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "crash_day_of_week",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "crash_month",
+      "expected_type": "integer",
+      "non_null": 1115837,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "latitude",
+      "expected_type": "decimal",
+      "non_null": 1107076,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "longitude",
+      "expected_type": "decimal",
+      "non_null": 1107076,
+      "not_matching": 0,
+      "samples": []
+    },
+    {
+      "column": "location",
+      "expected_type": "point",
+      "non_null": 1107076,
+      "not_matching": 0,
+      "samples": []
+    }
+  ],
+  "dates": [
+    {
+      "fmt_mdy": 1115837,
+      "fmt_iso": 0,
+      "fmt_other": 0,
+      "impossible": 0,
+      "column": "crash_date",
+      "min": "2013-03-03 16:48:00",
+      "max": "2026-11-22 00:48:00",
+      "invalid": 0,
+      "samples": []
+    },
+    {
+      "fmt_mdy": 1115837,
+      "fmt_iso": 0,
+      "fmt_other": 0,
+      "impossible": 0,
+      "column": "date_police_notified",
+      "min": "2013-06-01 20:31:00",
+      "max": "2026-11-22 01:10:00",
+      "invalid": 0,
+      "samples": []
+    }
+  ],
+  "numeric_ranges": {
+    "posted_speed_limit": {
+      "min": 0,
+      "max": 99
+    },
+    "lane_cnt": {
+      "min": 0,
+      "max": 1191625
+    },
+    "num_units": {
+      "min": 1,
+      "max": 18
+    },
+    "injuries_total": {
+      "min": 0,
+      "max": 21
+    },
+    "latitude": {
+      "min": 0,
+      "max": 42.0227798611
+    },
+    "longitude": {
+      "min": -87.9396778197,
+      "max": 0
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "R01",
+      "category": "range",
+      "column": "crash_hour",
+      "severity": "ERROR",
+      "description": "Hour outside 0-23",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "R02",
+      "category": "range",
+      "column": "crash_day_of_week",
+      "severity": "ERROR",
+      "description": "Day of week outside 1-7 (1 = Sunday)",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "R03",
+      "category": "range",
+      "column": "crash_month",
+      "severity": "ERROR",
+      "description": "Month outside 1-12",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "R04",
+      "category": "range",
+      "column": "posted_speed_limit",
+      "severity": "WARN",
+      "description": "Speed limit above 70 mph (city streets)",
+      "failed": 66,
+      "failed_pct": 0.01,
+      "samples": [
+        {
+          "value": "99",
+          "n": 66
+        }
+      ]
+    },
+    {
+      "rule_id": "R05",
+      "category": "range",
+      "column": "posted_speed_limit",
+      "severity": "WARN",
+      "description": "Speed limit not a multiple of 5 (likely typing error)",
+      "failed": 827,
+      "failed_pct": 0.07,
+      "samples": [
+        {
+          "value": "3",
+          "n": 258
+        },
+        {
+          "value": "39",
+          "n": 110
+        },
+        {
+          "value": "9",
+          "n": 97
+        },
+        {
+          "value": "99",
+          "n": 66
+        },
+        {
+          "value": "1",
+          "n": 45
+        }
+      ]
+    },
+    {
+      "rule_id": "R06",
+      "category": "range",
+      "column": "posted_speed_limit",
+      "severity": "INFO",
+      "description": "Speed limit recorded as 0",
+      "failed": 7950,
+      "failed_pct": 0.71,
+      "samples": [
+        {
+          "value": "0",
+          "n": 7950
+        }
+      ]
+    },
+    {
+      "rule_id": "R07",
+      "category": "range",
+      "column": "lane_cnt",
+      "severity": "WARN",
+      "description": "More than 12 lanes (not realistic)",
+      "failed": 190,
+      "failed_pct": 0.02,
+      "samples": [
+        {
+          "value": "99",
+          "n": 108
+        },
+        {
+          "value": "20",
+          "n": 15
+        },
+        {
+          "value": "22",
+          "n": 13
+        },
+        {
+          "value": "16",
+          "n": 7
+        },
+        {
+          "value": "15",
+          "n": 7
+        }
+      ]
+    },
+    {
+      "rule_id": "R08",
+      "category": "range",
+      "column": "num_units",
+      "severity": "WARN",
+      "description": "Crash with 0 units involved",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "R09",
+      "category": "range",
+      "column": "injuries_*",
+      "severity": "ERROR",
+      "description": "Negative injury count",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "R10",
+      "category": "range",
+      "column": "latitude, longitude",
+      "severity": "WARN",
+      "description": "Coordinate is 0 (placeholder for unknown location)",
+      "failed": 75,
+      "failed_pct": 0.01,
+      "samples": [
+        {
+          "value": "0, 0",
+          "n": 75
+        }
+      ]
+    },
+    {
+      "rule_id": "R11",
+      "category": "range",
+      "column": "latitude, longitude",
+      "severity": "WARN",
+      "description": "Coordinates outside the Chicago area",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "D01",
+      "category": "date",
+      "column": "crash_date",
+      "severity": "ERROR",
+      "description": "Crash date in the future",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "D02",
+      "category": "date",
+      "column": "crash_date",
+      "severity": "INFO",
+      "description": "Before Sept 2017 (citywide coverage not complete yet)",
+      "failed": 99242,
+      "failed_pct": 8.89,
+      "samples": [
+        {
+          "value": "08/25/2017",
+          "n": 299
+        },
+        {
+          "value": "07/21/2017",
+          "n": 282
+        },
+        {
+          "value": "08/01/2017",
+          "n": 281
+        },
+        {
+          "value": "08/18/2017",
+          "n": 277
+        },
+        {
+          "value": "08/12/2017",
+          "n": 276
+        }
+      ]
+    },
+    {
+      "rule_id": "D03",
+      "category": "date",
+      "column": "date_police_notified",
+      "severity": "WARN",
+      "description": "Police notified BEFORE the crash happened",
+      "failed": 1,
+      "failed_pct": 0.0,
+      "samples": [
+        {
+          "value": "03/11/2018 03:58:00 AM -> 03/11/2018 03:01:00 AM",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "rule_id": "D04",
+      "category": "date",
+      "column": "date_police_notified",
+      "severity": "INFO",
+      "description": "Police notified more than 1 year after the crash",
+      "failed": 77,
+      "failed_pct": 0.01,
+      "samples": [
+        {
+          "value": "01/30/2020 10:50:00 PM -> 01/30/2021 10:59:00 PM",
+          "n": 1
+        },
+        {
+          "value": "07/15/2021 07:00:00 PM -> 08/31/2022 11:25:00 AM",
+          "n": 1
+        },
+        {
+          "value": "01/03/2015 09:15:00 AM -> 03/03/2026 09:24:00 AM",
+          "n": 1
+        },
+        {
+          "value": "08/07/2017 11:00:00 PM -> 08/08/2018 03:30:00 PM",
+          "n": 1
+        },
+        {
+          "value": "05/31/2018 11:51:00 PM -> 06/01/2019 12:01:00 AM",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "rule_id": "C01",
+      "category": "consistency",
+      "column": "crash_hour",
+      "severity": "WARN",
+      "description": "crash_hour does not match crash_date",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "C02",
+      "category": "consistency",
+      "column": "crash_month",
+      "severity": "WARN",
+      "description": "crash_month does not match crash_date",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "C03",
+      "category": "consistency",
+      "column": "crash_day_of_week",
+      "severity": "WARN",
+      "description": "crash_day_of_week does not match crash_date",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "C04",
+      "category": "consistency",
+      "column": "injuries_total",
+      "severity": "WARN",
+      "description": "injuries_total is not the sum of its four parts",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V01",
+      "category": "domain",
+      "column": "damage",
+      "severity": "ERROR",
+      "description": "Damage label outside the 3 known bands",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V02",
+      "category": "domain",
+      "column": "weather_condition",
+      "severity": "WARN",
+      "description": "Weather label outside the 12 labels verified in Phase 1",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V03",
+      "category": "domain",
+      "column": "crash_type",
+      "severity": "WARN",
+      "description": "Crash type outside the 2 known labels",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V04",
+      "category": "domain",
+      "column": "street_direction",
+      "severity": "WARN",
+      "description": "Street direction other than N, S, E, W",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V05",
+      "category": "domain",
+      "column": "crash_record_id",
+      "severity": "WARN",
+      "description": "crash_record_id is not a 128-character lowercase hex id",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    },
+    {
+      "rule_id": "V06",
+      "category": "domain",
+      "column": "location",
+      "severity": "WARN",
+      "description": "LOCATION is not in the form POINT (longitude latitude)",
+      "failed": 0,
+      "failed_pct": 0.0,
+      "samples": []
+    }
+  ],
+  "timings_seconds": {
+    "overview": 1.0,
+    "missing values per column": 2.4,
+    "distinct values per column": 16.8,
+    "duplicate records and CRASH_RECORD_ID": 8.7,
+    "Y/N indicator columns": 0.3,
+    "categorical value distributions": 1.8,
+    "data types, numeric and date formats": 8.9,
+    "out-of-range, consistency and label rules": 29.1
+  },
+  "duration_seconds": 69.1
+}

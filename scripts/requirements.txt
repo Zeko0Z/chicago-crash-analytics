@@ -1,0 +1,12 @@
+# Phase 2 ingestion - Python dependencies (installed in the Docker image by the Dockerfile).
+# Bounded version ranges: reproducible major versions, but security fixes still install.
+requests>=2.32.4,<3          # HTTP download with streaming, timeouts and retries
+psycopg[binary]>=3.2,<4      # PostgreSQL driver (psycopg 3) incl. fast COPY support
+python-dotenv>=1.0,<2        # reads .env when the scripts run outside Docker
+
+# Testing (unit tests in tests/, run with: python -m pytest)
+pytest>=8,<10
+
+# Not used on purpose: pandas. The raw load never needs a DataFrame, and loading
+# 1.1 M rows x 49 columns into pandas would cost several GB of RAM. The csv
+# module streams the file record by record with constant memory.

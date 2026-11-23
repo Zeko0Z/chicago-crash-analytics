@@ -7,8 +7,13 @@
 .pgpass
 
 # --- Data files (download them; never commit large raw data) -------------------
-data/
+# data/raw/ is the landing zone: the folder is kept (via .gitkeep), its files are not.
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
 *.csv
+*.csv.part
 *.csv.gz
 *.parquet
 *.zip
@@ -35,6 +40,7 @@ docker-compose.override.yml
 .DS_Store
 Thumbs.db
 
-# --- Logs -------------------------------------------------------------------------
+# --- Logs (folder kept via .gitkeep, files ignored) ----------------------------------
 *.log
-logs/
+logs/*
+!logs/.gitkeep

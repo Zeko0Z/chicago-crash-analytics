@@ -1,28 +1,39 @@
-# scripts/ – Python ingestion (Phase 2, not built yet)
+# scripts/ – Python ingestion (Phase 2)
 
-This folder will hold the Python code that moves data from the Chicago Data Portal into PostgreSQL. **No ingestion code exists in Phase 1** – this file describes the plan so the database design and the code match.
+The Python package that moves the City of Chicago crash data into the raw layer of PostgreSQL.
+It runs in Docker as the `ingestion` service (see the main README). Entry point: `python -m scripts.main`.
 
-## Planned files
+## Files
 
 | File | Job |
 |---|---|
-| `requirements.txt` | `requests`, `pandas`, `psycopg[binary]`, `python-dotenv` |
-| `extract.py` | Download the data: full CSV export (first load) or the SODA JSON API with paging (daily incremental loads). |
-| `load_staging.py` | Bulk-load raw rows into `staging.crashes_raw` with `COPY` (fast for ~1.1 M rows). |
-| `transform_core.py` | Fill lookup tables, cast types, convert `Y`/`N` to `BOOLEAN`, and upsert into `core.crashes`. |
-| `config.py` | Read connection settings from `.env` (same variables as `docker-compose.yml`). |
+| `main.py` | Command line: `run` (default), `check`, `extract`, `load [--file]`, `profile`. Prints the PIPELINE SUMMARY, writes the run log, returns exit code 0/1. |
+| `config.py` | Reads settings from environment variables (Docker) or `.env` (local runs). Same variable names as `docker-compose.yml`. |
+| `logger.py` | Console + rotating file log (`logs/ingestion.log`), UTC timestamps, summary block. |
+| `columns.py` | The 49 source columns of `staging.crashes_raw`, the CSV→table mapping **by header name**, and the expected type of each column. |
+| `extract.py` | API pre-flight (row count, metadata), streamed download of the CSV export to `data/raw`, retries, CSV validation, manifest, retention. |
+| `database.py` | psycopg 3 connection with retries, checks of `staging.crashes_raw`, run log `staging.ingestion_runs`, advisory lock. |
+| `load_staging.py` | Full refresh: `TRUNCATE` + `COPY` in one transaction, three-way row reconciliation, partial-export guard. |
+| `profiling.py` | Read-only SQL profiling of `staging.crashes_raw`. Writes `docs/profiling_report.md/.json` and the summary in `docs/phase2_notes.md`. |
+| `requirements.txt` | `requests`, `psycopg[binary]`, `python-dotenv`, `pytest`. |
 
-## Planned approach
+## What changed compared with the Phase 1 plan
 
-1. **Extract**
-   - Full load: `https://data.cityofchicago.org/api/views/85ca-t3if/rows.csv?accessType=DOWNLOAD` (large file, several hundred MB).
-   - Incremental load: `https://data.cityofchicago.org/resource/85ca-t3if.json` with `$limit`, `$offset`, `$order=crash_record_id` and a `$where` filter on the last load date. An optional free Socrata app token raises the rate limit.
-   - Save raw files under `data/raw/` (ignored by Git).
-2. **Load to staging** – every value as text, plus `_source_file` and `_loaded_at`. Nothing is rejected at this step.
-3. **Quality gate** – run `sql/quality_checks.sql`. Stop if any `ERROR` check fails.
-4. **Transform to core**
-   - Insert new labels into the lookup tables (`INSERT … ON CONFLICT DO NOTHING`).
-   - Mark `UNABLE TO DETERMINE` and `NOT APPLICABLE` as `is_undetermined = TRUE` in `core.contributory_cause`.
-   - Parse dates in the CSV format `MM/DD/YYYY HH:MI:SS AM` (the JSON API uses ISO 8601).
-   - Upsert into `core.crashes` with `ON CONFLICT (crash_record_id) DO UPDATE`, because the City amends existing reports.
-5. **Connection** – from your computer use `localhost:${POSTGRES_PORT}`; from another container on `crashes_net` use host `postgres`, port `5432`.
+| Phase 1 plan | Phase 2 decision | Why |
+|---|---|---|
+| CSV for the full load, JSON API with paging for daily loads | CSV export for every run (full refresh); JSON API only for the row count and metadata | One consistent snapshot, the untouched publisher file, no paging over a table that changes daily. Incremental loading is a Phase 3 option. |
+| `transform_core.py` in Phase 2 | Moved to Phase 3 | The Phase 2 brief separates raw ingestion from cleaning/transformation. |
+| pandas | Not used | Streaming with the `csv` module keeps memory at ~64 MB for 1.1 M rows. |
+| `COPY` into staging | Implemented | ~13 s for 1.1 M rows in our test. |
+
+## Rules the loader follows (raw layer)
+
+* Every value is copied as text, exactly as in the file. No trimming, casting, de-duplication or label changes.
+* An empty CSV field becomes SQL `NULL` (the CSV meaning of "no value"; PostgreSQL `COPY` default).
+* `_source_file` = landing file name; `_loaded_at` = transaction time (`DEFAULT now()`).
+* The header must contain exactly the 49 expected columns (any order). Otherwise the run stops before touching the database.
+
+## Connection
+
+* Inside Docker: host `postgres`, port `5432` (set in `docker-compose.yml`).
+* On your computer: host `localhost`, port `POSTGRES_PORT` from `.env`.
