@@ -1,9 +1,10 @@
 # Chicago Traffic Crash Analytics – Data Engineering Project
 
-> **Status: Phase 3 (cleaning + relational model + data quality).**
+> **Status: Phase 4 (workflow orchestration with Kestra).**
 > - **Phase 1** built the PostgreSQL schema and a Docker environment with PostgreSQL and pgAdmin.
 > - **Phase 2** added a containerised **Python ingestion pipeline**. It stores an untouched copy of the official dataset in the raw layer (`staging.crashes_raw`).
 > - **Phase 3** adds a **Python cleaning and validation pipeline** that loads a clean **star schema** in `core`. Automated **data quality gates** halt the pipeline on bad data, and SQL JOIN queries and views answer the three questions.
+> - **Phase 4** adds **Kestra** to the same Docker Compose project. The flow [`flows/main_pipeline.yaml`](flows/main_pipeline.yaml) runs **Ingestion → Cleaning → PostgreSQL Loading → SQL Quality Checks** in strict order, daily at 03:00 (Cairo) or on demand, and re-runs never duplicate rows. See [section 18](#18-phase-4--orchestration-with-kestra).
 >
 > Rules and thresholds: [`DATA_QUALITY.md`](DATA_QUALITY.md).
 
@@ -19,6 +20,7 @@ Chicago records about one traffic crash every few minutes. This project builds a
 - Phase 2 testing report: [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md)
 - **Phase 3 technical notes:** [`docs/phase3_notes.md`](docs/phase3_notes.md) · **data quality rules:** [`DATA_QUALITY.md`](DATA_QUALITY.md) · **ER diagram:** [`docs/er_diagram.png`](docs/er_diagram.png)
 - Phase 3 defense guide (Egyptian Arabic + English): [`docs/phase3_defense_guide.md`](docs/phase3_defense_guide.md) · testing report: [`docs/phase3_testing_report.md`](docs/phase3_testing_report.md) · test logs: [`docs/test_logs/`](docs/test_logs/README.md)
+- **Phase 4 notes (Kestra):** [`docs/phase4_notes.md`](docs/phase4_notes.md) · lab demo script + questions: [`docs/phase4_defense_guide.md`](docs/phase4_defense_guide.md) · test logs: [`docs/test_logs/phase4/`](docs/test_logs/phase4/README.md)
 
 ## 2. Dataset
 
@@ -58,7 +60,7 @@ Each question has a ready SQL view in [`sql/views.sql`](sql/views.sql).
 | 2 | Python Ingestion | Downloads the CSV export, keeps an untouched copy in `data/raw`, bulk-loads it into `staging`, profiles it. | **2 – built** |
 | 3 | Python Transform | Cleans the raw rows, validates them before loading, loads the star schema in `core`, runs the quality gate, refreshes the analytical answers. | **3 – built** |
 | 4 | PostgreSQL | Stores raw (`staging`), clean (`core`: 1 fact + 6 dimensions) and reporting (`analytics` views) data. | **1 – built, 3 – hardened** |
-| 5 | Kestra | Schedules ingestion + transform daily and alerts on a non-zero exit code. | later phase |
+| 5 | Kestra | Runs ingestion → cleaning → loading → quality checks in order, daily or on demand; stops at the first failed step; logs + topology per execution. | **4 – built** |
 | 6 | Dashboard | Shows the three questions as charts using the `analytics` views. | later phase |
 
 ### Phase 2 data flow
@@ -95,8 +97,8 @@ staging.crashes_raw (read-only) ──> [transform container: python -m scripts.
 | pgAdmin 4 | 9.x (`dpage/pgadmin4:9`) | Web UI for the database |
 | Python | 3.12 in Docker (`python:3.12-slim`); 3.11+ to run locally | Ingestion (Phase 2), cleaning + validation + quality (Phase 3) |
 | requests / psycopg 3 / python-dotenv | see [`scripts/requirements.txt`](scripts/requirements.txt) | HTTP download / PostgreSQL driver + COPY / `.env` loading |
-| pytest | 8+ | 85 unit tests in `tests/` |
-| Kestra | later phase | Orchestration |
+| pytest | 8+ | 100 unit tests in `tests/` |
+| Kestra | open-source `kestra/kestra:v2.0.13` (pinned) + its own `postgres:16-alpine` | Orchestration, schedule, execution logs (Phase 4) |
 | Dashboard tool | to be chosen in Phase 4 (e.g. Metabase or Apache Superset) | Visualization |
 | Git + GitHub | – | Version control |
 
@@ -105,13 +107,15 @@ staging.crashes_raw (read-only) ──> [transform container: python -m scripts.
 ```
 chicago-crash-analytics/
 ├── Dockerfile                   # [P2/P3] one pipeline image (python:3.12-slim) for ingestion + transform
-├── docker-compose.yml           # postgres + pgadmin [P1] + ingestion [P2] + transform [P3]
+├── docker-compose.yml           # postgres + pgadmin [P1] + ingestion [P2] + transform [P3] + kestra + kestra_postgres [P4]
+├── Dockerfile.kestra            # [P4] kestra/kestra:v2.0.13 + the pipeline's Python packages
 ├── DATA_QUALITY.md              # [P3] every quality rule, threshold, failure behaviour, PASS/FAIL logs
 ├── .env.example                 # template for your local .env (no real secrets)
 ├── .dockerignore / .gitignore
 ├── README.md
 ├── scripts/                     # Python package
 │   ├── main.py                  #   CLI: run | check | extract | load | profile | transform | quality | bad-data-test
+│   │                            #        + [P4] clean | load-core | counts (the Kestra tasks)
 │   ├── config.py / logger.py / columns.py / database.py          [P2, shared]
 │   ├── extract.py / load_staging.py / profiling.py               [P2 ingestion]
 │   ├── cleaning.py              #   [P3] 23 cleaning rules (pure Python, unit-tested)
@@ -131,8 +135,9 @@ chicago-crash-analytics/
 │   ├── transformations.sql      # [P3] clean file -> dimensions -> fact (named steps, LEFT JOINs)
 │   ├── quality_checks.sql       # [P3] 40 post-load checks with thresholds and PASS/FAIL
 │   ├── analytical_queries.sql   # [P3] documented JOIN / GROUP BY / HAVING / CASE queries for Q1–Q3
-│   └── relationships.sql        # [P3] demo: list every PK/FK/CHECK + raw vs clean counts
-├── tests/                       # unit tests (no database or internet needed): P2 + P3
+│   ├── relationships.sql        # [P3] demo: list every PK/FK/CHECK + raw vs clean counts
+│   └── idempotency_check.sql    # [P4] row counts + duplicate / orphan-key checks (before/after a re-run)
+├── tests/                       # unit tests (no database or internet needed): P2 + P3 + P4
 ├── docs/
 │   ├── proposal.md / proposal.pdf, architecture.png/.svg, data_dictionary.md, video_script.md   [P1]
 │   ├── phase2_notes.md, phase2_defense_guide.md, phase2_testing_report.md                       [P2]
@@ -140,12 +145,16 @@ chicago-crash-analytics/
 │   ├── phase3_defense_guide.md  # [P3] Egyptian Arabic + English, every topic the TA can ask
 │   ├── phase3_testing_report.md # [P3] what was tested and how
 │   ├── er_diagram.png/.svg/.dot # [P3] ER diagram
-│   ├── test_logs/               # [P3] real PASS/FAIL console logs (sandbox, synthetic data)
+│   ├── test_logs/               # [P3] real PASS/FAIL console logs (sandbox, synthetic data); phase4/ [P4]
+│   ├── phase4_notes.md, phase4_defense_guide.md, screenshots/phase4/                             [P4]
 │   └── *_report.md/.json        # generated by the pipeline: profiling, cleaning, quality, analytics, bad-data test
 ├── data/raw/                    # [P2] downloaded CSV files (ignored by Git)
 ├── data/clean/                  # [P3] cleaned + rejected CSV files before loading (ignored by Git)
 ├── logs/                        # ingestion.log, runs.jsonl (ignored by Git)
-└── flows/README.md              # plan for the Kestra flows (later phase)
+└── flows/                       # [P4] Kestra flows, loaded automatically by the kestra service
+    ├── main_pipeline.yaml       #   ingestion -> cleaning -> postgres_loading -> sql_quality_checks -> row_counts
+    ├── main_failure_demo.yaml   #   safe failure demo (bad-data test on isolated copies)
+    └── README.md
 ```
 
 ## 7. Prerequisites
@@ -195,7 +204,17 @@ The `.env` file holds your passwords. It stays on your computer and is **never c
    | `CLEAN_KEEP_FILES` | 2 | Phase 3: cleaned / rejected CSV files kept in `data/clean` |
    | `DB_HOST` / `DB_PORT` | localhost / `POSTGRES_PORT` | Only for running Python **outside** Docker |
 
-5. Check that Git ignores the file:
+5. **Phase 4 (Kestra) – required.** Set them before `docker compose up` (Compose stops with `Set KESTRA_DB_PASSWORD in .env` otherwise):
+
+   | Variable | Example in `.env.example` | Meaning |
+   |---|---|---|
+   | `KESTRA_ADMIN_EMAIL` | `admin@example.com` | Kestra UI login (must look like an e-mail address) |
+   | `KESTRA_ADMIN_PASSWORD` | placeholder | Kestra UI password: at least 8 characters, an upper-case letter and a digit |
+   | `KESTRA_DB_PASSWORD` | placeholder | password of Kestra's own metadata database (`kestra_postgres`) |
+   | `KESTRA_DB_USER` | `kestra` | user of that database |
+   | `KESTRA_PORT` | `8080` | Kestra UI port on your computer |
+
+6. Check that Git ignores the file:
    ```bash
    git check-ignore -v .env      # should print: .gitignore:2:.env  .env
    ```
@@ -209,7 +228,7 @@ docker compose up -d
 docker compose ps          # wait until postgres shows "healthy"
 ```
 
-The first start downloads the images and creates the database. On the **first start only** (empty volume), PostgreSQL runs `sql/schema.sql`, `sql/views.sql` and `sql/ingestion_runs.sql` automatically. `docker compose up -d` starts **only PostgreSQL and pgAdmin**. The ingestion job never starts by accident.
+The first start downloads the images and creates the database. On the **first start only** (empty volume), PostgreSQL runs `sql/schema.sql`, `sql/views.sql` and `sql/ingestion_runs.sql` automatically. `docker compose up -d` starts PostgreSQL, pgAdmin and, since Phase 4, **Kestra** with its metadata database (use `docker compose up -d --build` the first time, to build the Kestra image). The ingestion and transform jobs never start by accident: Kestra runs the pipeline only when you click Execute or at the daily schedule (03:00 Cairo; missed runs are not replayed).
 
 > Coming from Phase 1? Run `docker compose up -d` once after pulling the new code. Compose recreates the `postgres` container with the Phase 2 settings. Your data volume is kept. The pipeline creates the new `staging.ingestion_runs` table itself.
 
@@ -362,7 +381,53 @@ At the end `qa_test` is dropped, and the log confirms the production row counts 
 
 Every rule, threshold and example log is in [`DATA_QUALITY.md`](DATA_QUALITY.md). The sandbox logs are in [`docs/test_logs/`](docs/test_logs/README.md).
 
-## 18. Run the tests
+## 18. Phase 4 – orchestration with Kestra
+
+Kestra runs the existing pipeline commands as one flow. Details, design decisions and test results: [`docs/phase4_notes.md`](docs/phase4_notes.md).
+
+```
+Chicago Data Portal -> [Kestra] ingestion -> staging.crashes_raw -> cleaning (Gate 1) -> postgres_loading (core, Gate 2 before COMMIT)
+                    -> sql_quality_checks -> row_counts                       -> analytics views (Q1-Q3)
+```
+
+**1. Configure and start** (once): add the `KESTRA_*` lines of `.env.example` to your `.env` (Kestra password: at least 8 characters, an upper-case letter and a digit), then
+
+```bash
+docker compose up -d --build     # postgres, pgadmin, kestra_postgres, kestra
+docker compose ps                # postgres + kestra_postgres "healthy", kestra "running"
+docker compose logs -f kestra    # wait until the server has started (Ctrl+C to leave)
+```
+
+**2. Open the UI:** http://localhost:8080 (port `KESTRA_PORT`), log in with `KESTRA_ADMIN_EMAIL` / `KESTRA_ADMIN_PASSWORD`.
+
+**3. The flow:** Flows → namespace `chicago.crashes` → `main_pipeline`. It is loaded automatically from `flows/main_pipeline.yaml` when Kestra starts (folder `./flows` is mounted and watched; file names must start with `main_`). Fallback: Flows → Create → paste the file.
+
+**4. Run it manually:** **Execute** → `ingestion_mode`: `download` (fresh export from the portal) or `reuse_last_file` (reload the newest file in `data/raw`, no internet) → **Execute**.
+
+| # | Task | Command it runs | Fails with |
+|---|---|---|---|
+| 1 | `ingestion` | `python -m scripts.main run` (or `load`) | 1 |
+| 2 | `cleaning` | `python -m scripts.main clean` | 2 (Gate 1) or 1 |
+| 3 | `postgres_loading` | `python -m scripts.main load-core` | 3 (Gate 2, rolled back) or 1 |
+| 4 | `sql_quality_checks` | `python -m scripts.main quality` | 3 |
+| 5 | `row_counts` | `python -m scripts.main counts` | 1 if a duplicate / orphan check is not 0 |
+
+**5. Scheduling:** trigger `daily_schedule`, cron `0 3 * * *`, timezone `Africa/Cairo` (every day at 03:00). Change `cron` in the flow file, or disable it with `disabled: true` / the flow's **Triggers** tab. Missed schedules are not replayed.
+
+**6. Monitor:** Executions → open a run → **Topology** (green/red task boxes in order), **Gantt** (durations), **Logs** (filter by task or by level ERROR), **Outputs** (row counts and report files). A failed task is red, the later tasks are not run, and the `errors` branch logs which task failed.
+
+**7. Verify idempotency:** run the counts, execute the flow, run the counts, execute again, run the counts. Every data count must be identical; only the two run-log tables grow by 1.
+
+```bash
+docker compose exec postgres psql -f /sql/idempotency_check.sql
+docker compose exec postgres psql -c "SELECT count(*), count(DISTINCT crash_record_id) FROM core.crashes;"
+```
+
+**8. Safe failure demo:** execute the flow `failure_demo`. Its second task runs the bad-data test on isolated copies and fails with exit code 3; production data is not changed (its counts before and after are equal). Then run `main_pipeline` again to show the recovery.
+
+The new commands also work without Kestra: `docker compose run --rm transform clean`, `… load-core`, `… counts`.
+
+## 19. Run the tests
 
 The unit tests need no database and no internet:
 
@@ -371,9 +436,9 @@ docker compose run --rm --entrypoint python ingestion -m pytest -q    # inside D
 python -m pytest -q                                                    # or locally (Python 3.11+)
 ```
 
-85 tests: the Phase 2 ingestion tests plus Phase 3 `test_cleaning.py` (every rule), `test_validation.py` (gate 1 PASS/FAIL) and `test_data_quality.py` (gate 2 fail-fast logic, SQL structure). What was tested, and how: [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md), [`docs/phase3_testing_report.md`](docs/phase3_testing_report.md).
+100 tests: the Phase 2 ingestion tests plus Phase 3 `test_cleaning.py` (every rule), `test_validation.py` (gate 1 PASS/FAIL) and `test_data_quality.py` (gate 2 fail-fast logic, SQL structure), plus Phase 4 `test_phase4.py` (hand-off between the Kestra tasks, flow files, Compose wiring; the flow/Compose checks need PyYAML and are skipped inside the pipeline image). What was tested, and how: [`docs/phase2_testing_report.md`](docs/phase2_testing_report.md), [`docs/phase3_testing_report.md`](docs/phase3_testing_report.md), [`docs/phase4_notes.md`](docs/phase4_notes.md) §12.
 
-## 19. Access pgAdmin
+## 20. Access pgAdmin
 
 1. Open **http://localhost:5050** (or your `PGADMIN_PORT`).
 2. Log in with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` from your `.env`.
@@ -395,7 +460,7 @@ To add the server manually (**Object → Register → Server**):
 
 Why `postgres` and not `localhost`? pgAdmin and the ingestion job each run in their own container. Inside a container, `localhost` means that container itself. All containers share the `crashes_net` network, where the database is reachable by its service name `postgres`.
 
-## 20. Run the Python scripts without Docker (optional)
+## 21. Run the Python scripts without Docker (optional)
 
 ```bash
 python -m venv .venv
@@ -406,7 +471,7 @@ python -m scripts.main run
 python -m scripts.main transform        # Phase 3
 ```
 
-## 21. Stop the containers and how volumes work
+## 22. Stop the containers and how volumes work
 
 ```bash
 docker compose stop        # pause the containers, keep everything
@@ -415,7 +480,7 @@ docker compose down        # remove containers and network, KEEP the data volume
 docker compose down -v     # ⚠ remove containers AND volumes = delete all database data
 ```
 
-* PostgreSQL stores its files in the named volume **`crashes_postgres_data`** (`/var/lib/postgresql/data`). pgAdmin stores its settings in **`crashes_pgadmin_data`**.
+* PostgreSQL stores its files in the named volume **`crashes_postgres_data`** (`/var/lib/postgresql/data`). pgAdmin stores its settings in **`crashes_pgadmin_data`**. Kestra (Phase 4) stores its execution history in **`crashes_kestra_postgres_data`** and its task outputs in **`crashes_kestra_data`**.
 * Volumes live outside the containers, so `down` + `up -d` keeps your 1.1 M rows. Only `down -v` deletes them.
 * The pipeline jobs use **bind mounts** instead: `./data/raw` (ingestion), `./data/clean` (transform), `./logs` and `./docs` on your computer. Their files stay there after the container exits.
 * `sql/schema.sql`, `sql/views.sql`, `sql/ingestion_runs.sql` and `sql/phase3_schema.sql` run **only when the data volume is empty**. A volume from Phase 1 or 2 is upgraded automatically: `transform` applies `phase3_schema.sql` (idempotent) at every run. To apply the files by hand:
@@ -425,16 +490,17 @@ docker compose down -v     # ⚠ remove containers AND volumes = delete all data
   ```
 * PostgreSQL saves `POSTGRES_PASSWORD` only on the first start. Changing `.env` later does not change the password of an existing volume.
 
-## 22. Security notes
+## 23. Security notes
 
 * Credentials come only from `.env`, and nothing secret is in Git. The ingestion container receives only the database variables it needs (no pgAdmin password).
 * Ports are bound to `127.0.0.1`, so other computers on your network cannot reach the database or pgAdmin.
 * PostgreSQL uses `scram-sha-256` password authentication.
+* Kestra (Phase 4): the UI/API needs a login (`KESTRA_ADMIN_EMAIL` / `KESTRA_ADMIN_PASSWORD`), is bound to `127.0.0.1`, and the unauthenticated management port 8081 is not published. Flow files contain no credentials: the tasks inherit the database settings from the container environment. Kestra runs as its non-root user, with `scripts/` and `sql/` mounted read-only, and without access to the Docker socket.
 * The pipeline containers run as a non-root user. The `/sql` folder is mounted read-only into `postgres`.
 * The bad-data test uses its own schema `qa_test`. It never writes to `core` or `staging.crashes_raw`, and it drops `qa_test` at the end.
 * Raw data files and logs are excluded from Git (`data/raw/*`, `logs/*`, `*.csv`).
 
-## 23. Troubleshooting
+## 24. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -454,9 +520,14 @@ docker compose down -v     # ⚠ remove containers AND volumes = delete all data
 | `quality`: `RC06 ... FAIL` | A new raw snapshot was ingested but not transformed yet. Run `docker compose run --rm transform`. |
 | `transform`: `staging.crashes_raw is empty` (exit 1) | Phase 2 has not loaded the raw data yet: `docker compose run --rm ingestion`, then run `transform` again. |
 | `bad-data-test`: `No clean file in data/clean` | Run Scenario A (`docker compose run --rm transform`) first. |
+| `Set KESTRA_DB_PASSWORD in .env` (any `docker compose` command) | Your `.env` is from Phase 3. Add the `KESTRA_*` lines from `.env.example`. |
+| Kestra UI does not open / login refused | Wait for `docker compose logs kestra` to show the server is started. The login is `KESTRA_ADMIN_EMAIL` / `KESTRA_ADMIN_PASSWORD`; the password needs ≥ 8 characters, an upper-case letter and a digit. Port busy: change `KESTRA_PORT`. |
+| `main_pipeline` not in the Flows list | File names in `flows/` must start with `main_`. Check `docker compose logs kestra` for a parsing error, or restart Kestra after editing (`docker compose restart kestra`). Fallback: Flows → Create → paste the YAML. |
+| Kestra task `postgres_loading`: `hand-off … not found` / `changed after cleaning` / `already loaded` | Run the whole flow again: the cleaning task prepares a new hand-off. Nothing was changed in the database. |
+| Kestra containers stop or are very slow | Give Docker at least 4 GB of memory (Docker Desktop → Settings → Resources). |
 | `[WARN]` lines | Warning rules (NR10, NL08, CV04) never halt the pipeline. They report known source issues. |
 
-## 24. Windows quick reference (PowerShell, from the project folder)
+## 25. Windows quick reference (PowerShell, from the project folder)
 
 ```powershell
 copy .env.example .env                                   # then edit .env (passwords)
@@ -475,18 +546,23 @@ docker compose exec postgres psql -c "SELECT count(*) FROM staging.crashes_raw;"
 docker compose run --rm ingestion profile                # profiling only
 docker compose run --rm --entrypoint python ingestion -m pytest -q   # unit tests
 Get-Content logs\ingestion.log -Tail 40                  # last log lines
+docker compose up -d --build                             # Phase 4: + Kestra (http://localhost:8080)
+docker compose logs -f kestra                            # Kestra server log
+docker compose exec postgres psql -f /sql/idempotency_check.sql   # counts before/after a flow run
+docker compose run --rm transform clean                  # the Kestra tasks, by hand: clean, load-core, counts
 docker compose down                                      # stop (data is kept)
 ```
 
-## 25. Roadmap
+## 26. Roadmap
 
 | Phase | Deliverable |
 |---|---|
 | 1 | Proposal, architecture, schema, Docker environment ✔ |
 | 2 | Python ingestion into `staging`, raw landing files, run log, profiling ✔ |
-| **3** | **Python cleaning + pre-load validation, star schema in `core`, JOIN queries and views, automated quality gates, PASS/FAIL tests ✔ ← this submission** |
-| later | Kestra flows (daily ingestion + transform, alert on non-zero exit, see `flows/README.md`) and the dashboard on the `analytics` views |
+| 3 | Python cleaning + pre-load validation, star schema in `core`, JOIN queries and views, automated quality gates, PASS/FAIL tests ✔ |
+| **4** | **Kestra in Docker Compose, end-to-end flow `main_pipeline` (ingestion → cleaning → loading → quality checks), daily schedule, idempotent re-runs, safe failure demo ✔ ← this submission** |
+| later | Dashboard on the `analytics` views; failure notifications (e-mail/Slack) in the flow's `errors` branch |
 
-## 26. Data licence and attribution
+## 27. Data licence and attribution
 
 Data: City of Chicago, *Traffic Crashes – Crashes*, provided under the Terms of Use linked on the dataset page (https://data.cityofchicago.org/d/85ca-t3if). The data are provisional and may change as reports are amended.

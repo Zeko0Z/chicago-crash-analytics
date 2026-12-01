@@ -1,19 +1,24 @@
-# flows/ – Kestra orchestration (planned for a later phase, not part of the Phase 3 brief)
+# flows/ – Kestra flow definitions (Phase 4)
 
-This folder will hold the Kestra flow definitions (YAML). **No flows exist yet.** The Phase 3 brief covers cleaning, modeling and data quality; the pipeline commands are already orchestration-ready (exit codes 0 / 1 / 2 / 3).
+Kestra loads every `*.yaml` file in this folder when the `kestra` container starts
+(local flow sync, `micronaut.io.watch` in `docker-compose.yml`). Full explanation:
+[`docs/phase4_notes.md`](../docs/phase4_notes.md).
 
-## Planned flow: `chicago_crashes_daily`
-
-| Step | Task | What it does |
+| File | Flow (namespace `chicago.crashes`) | Purpose |
 |---|---|---|
-| 1 | Schedule trigger | Runs once a day (the source is updated daily). |
-| 2 | Docker task | Runs the pipeline image `chicago-crashes-pipeline:latest`: command `run` (Phase 2 ingestion), then command `transform` (Phase 3). Exit code 0 = continue; 1, 2 or 3 = stop and alert. Each run is also recorded in `staging.ingestion_runs`. |
-| 3 | PostgreSQL query task | Runs `sql/quality_checks.sql`; fails the run if any `ERROR` check has `failed_rows > 0`. |
-| 4 | PostgreSQL query task | Refreshes reporting objects (e.g. materialized versions of the `analytics` views if needed for speed). |
-| 5 | Notification | Sends an alert when a run fails, with the failed check names. |
+| [`main_pipeline.yaml`](main_pipeline.yaml) | `main_pipeline` | The end-to-end pipeline: **ingestion → cleaning → postgres_loading → sql_quality_checks → row_counts**. Daily schedule at 03:00 `Africa/Cairo`; can be run manually from the UI. |
+| [`main_failure_demo.yaml`](main_failure_demo.yaml) | `failure_demo` | Safe failure demonstration: the existing bad-data test (Scenario B) fails on isolated copies with exit code 3; production tables are not changed. |
 
-## Planned set-up
+## Rules for files in this folder
 
-- Kestra will be added as a third service in `docker-compose.yml` on the same `crashes_net` network, so it reaches the database at host `postgres`, port `5432`.
-- Database credentials will be passed to Kestra as secrets from `.env`, never written in the flow files.
-- Retries with back-off will handle temporary API errors.
+- **The file name must start with `main_`** (or be `<namespace>.<flow id>.yaml`). Kestra's local
+  flow sync reads the tenant from the file name, and the open-source edition has one tenant, `main`.
+  A file such as `failure_demo.yaml` would be put in a tenant called `failure` and not appear in the UI.
+- Kestra keeps this folder and the UI in sync: a flow edited and saved in the UI is written back
+  to its file here. Commit the file after a UI edit.
+- On Windows/macOS, Docker Desktop may not forward file-change events into the container. After
+  editing a file here, restart Kestra (`docker compose restart kestra`) or paste the YAML in the UI editor.
+- No passwords in flow files: the tasks read the database settings from the Kestra container's
+  environment, which Docker Compose fills from `.env`.
+- Each task only calls an existing pipeline command (`python -m scripts.main <command>`). Business
+  logic stays in `scripts/` and `sql/`.

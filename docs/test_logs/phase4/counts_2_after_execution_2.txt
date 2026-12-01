@@ -1,0 +1,22 @@
+ check_order |   layer   |              object_name               |       measure       | rows  | expected_on_rerun 
+-------------+-----------+----------------------------------------+---------------------+-------+-------------------
+           1 | raw       | staging.crashes_raw                    | rows                | 20001 | unchanged
+           2 | raw       | staging.crashes_raw                    | snapshots           |     1 | must be 1
+          10 | core      | core.crashes                           | rows                | 20000 | unchanged
+          11 | core      | core.crashes                           | duplicate ids       |     0 | must be 0
+          12 | core      | core.crashes                           | orphan foreign keys |     0 | must be 0
+          13 | core      | core.weather_condition                 | rows                |     7 | unchanged
+          14 | core      | core.lighting_condition                | rows                |     6 | unchanged
+          15 | core      | core.roadway_surface_condition         | rows                |     4 | unchanged
+          16 | core      | core.first_crash_type                  | rows                |     6 | unchanged
+          17 | core      | core.contributory_cause                | rows                |    12 | unchanged
+          18 | core      | core.damage_category                   | rows                |     3 | unchanged
+          19 | core      | all 6 dimension tables                 | duplicate labels    |     0 | must be 0
+          20 | core      | staging.crashes_rejected               | rows (latest run)   |     1 | unchanged
+          30 | analytics | analytics.v_q1_injury_rate_by_day_hour | rows                |   168 | unchanged
+          31 | analytics | analytics.v_q2_cause_severity          | rows                |    10 | unchanged
+          32 | analytics | analytics.v_q3_weather_lighting_risk   | rows                |     7 | unchanged
+          40 | audit     | staging.ingestion_runs                 | runs                |     2 | +1 per run
+          41 | audit     | staging.cleaning_runs                  | runs                |     2 | +1 per run
+(18 rows)
+

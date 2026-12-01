@@ -13,13 +13,25 @@ Steps of `transform` (any failure stops everything after it):
   6. views  downstream: the analytical views are queried and summarised (only after a PASS)
 
 Every run is recorded in staging.cleaning_runs (status, counts, failed step, error).
+
+Phase 4 (Kestra) runs the same steps as two separate tasks, so the orchestrator shows
+"Cleaning" and "PostgreSQL Loading" as two boxes in its topology:
+
+    python -m scripts.main clean       # steps 1-3, then writes data/clean/handoff_latest.json
+    python -m scripts.main load-core   # steps 4-6 for the run named in the hand-off file
+
+Both reuse the functions below (no second implementation). The hand-off file records the
+clean/rejected files, their SHA-256 checksums, the cleaning counts and a fingerprint of
+staging.crashes_raw; load-core refuses to load if any of them changed in between.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import os
 import logging
 import re
 import time
@@ -44,10 +56,16 @@ from .validation import REJECTED_COLUMNS, PreLoadValidationError, validate_clean
 log = logging.getLogger("transform")
 
 PHASE3_SCHEMA_SQL = PROJECT_ROOT / "sql" / "phase3_schema.sql"
+IDEMPOTENCY_SQL = PROJECT_ROOT / "sql" / "idempotency_check.sql"   # Phase 4
 FETCH_SIZE = 5_000
 EXIT_OK, EXIT_ERROR, EXIT_VALIDATION, EXIT_QUALITY = 0, 1, 2, 3
 VIEWS = ("analytics.v_crashes_enriched", "analytics.v_q1_injury_rate_by_day_hour",
          "analytics.v_q2_cause_severity", "analytics.v_q3_weather_lighting_risk", "analytics.v_monthly_trend")
+HANDOFF_FILE = "handoff_latest.json"   # Phase 4: written by `clean`, read by `load-core`
+
+
+class HandoffError(RuntimeError):
+    """The clean -> load-core hand-off is missing, stale or does not match the files / raw table."""
 
 
 @dataclass
@@ -270,6 +288,70 @@ def cleanup_old(dir_: Path, pattern: str, keep: int) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Phase 4: hand-off between the `clean` and `load-core` tasks of the Kestra flow
+# ---------------------------------------------------------------------------
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while chunk := fh.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def raw_fingerprint(conn: Any) -> dict[str, Any]:
+    """Identity of the raw snapshot: a new ingestion changes at least _loaded_at."""
+    row = db.query(conn, "SELECT count(*) AS n, max(_source_file) AS f, max(_loaded_at) AS t "
+                         "FROM staging.crashes_raw")[0]
+    return {"rows": int(row["n"]), "source_file": row["f"], "loaded_at": None if row["t"] is None else str(row["t"])}
+
+
+def stats_to_dict(s: CleaningStats) -> dict[str, Any]:
+    return {"raw_rows": s.raw_rows, "clean_rows": s.clean_rows, "rejected": dict(s.rejected),
+            "fixes": dict(s.fixes), "fixes_by_column": [[r, c, n] for (r, c), n in s.fixes_by_column.items()],
+            "raw_filled": dict(s.raw_filled), "clean_filled": dict(s.clean_filled)}
+
+
+def stats_from_dict(d: dict[str, Any]) -> CleaningStats:
+    s = CleaningStats(raw_rows=int(d["raw_rows"]), clean_rows=int(d["clean_rows"]))
+    s.rejected.update(d["rejected"])
+    s.fixes.update(d["fixes"])
+    s.fixes_by_column.update({(r, c): n for r, c, n in d["fixes_by_column"]})
+    s.raw_filled.update(d["raw_filled"])
+    s.clean_filled.update(d["clean_filled"])
+    return s
+
+
+def write_handoff(out: CleanOutput, run_id: str, fingerprint: dict[str, Any], validation: str,
+                  clean_seconds: float) -> Path:
+    """Atomic write (temp file + rename): load-core never sees a half-written hand-off."""
+    path = out.clean_path.parent / HANDOFF_FILE
+    data = {
+        "run_id": run_id,
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "clean_file": out.clean_path.name, "clean_sha256": file_sha256(out.clean_path),
+        "rejected_file": out.rejected_path.name, "rejected_sha256": file_sha256(out.rejected_path),
+        "raw_source_file": out.raw_source_file,
+        "raw_loaded_at": None if out.raw_loaded_at is None else str(out.raw_loaded_at),
+        "raw_fingerprint": fingerprint, "pre_load_validation": validation,
+        "clean_seconds": round(clean_seconds, 1), "stats": stats_to_dict(out.stats),
+    }
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+    return path
+
+
+def read_handoff(clean_dir: Path) -> dict[str, Any]:
+    path = clean_dir / HANDOFF_FILE
+    if not path.exists():
+        raise HandoffError(f"{path} not found - run the cleaning step first: python -m scripts.main clean")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise HandoffError(f"{path} cannot be read ({exc}) - run the cleaning step again") from exc
+
+
+# ---------------------------------------------------------------------------
 # Orchestrator
 # ---------------------------------------------------------------------------
 class TransformPipeline:
@@ -287,9 +369,10 @@ class TransformPipeline:
         self.metrics: dict[str, Any] = {"pre_load_validation": "not run", "quality": "not run",
                                         "analytics": "not run"}
         self.clean: CleanOutput | None = None
+        self.prior_seconds = 0.0  # load-core: time already spent by the clean task of the same run
 
     # ---- common ------------------------------------------------------------
-    def _connect(self, need_lock: bool) -> None:
+    def _connect(self, need_lock: bool, keep_run_id: str | None = None) -> None:
         banner(log, "STEP: DATABASE CONNECTION")
         self.conn = db.connect(self.settings)
         db.check_staging_table(self.conn)
@@ -302,9 +385,11 @@ class TransformPipeline:
             log.info("Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)")
             self.conn.execute(PHASE3_SCHEMA_SQL.read_text(encoding="utf-8"))
         if need_lock:
+            # keep_run_id: the run that load-core is about to finish (cleaned, waiting for its load).
             stale = self.conn.execute(
                 "UPDATE staging.cleaning_runs SET status = 'FAILED', finished_at = now(), "
-                "error_message = 'Run did not finish (process stopped)' WHERE status = 'RUNNING'").rowcount
+                "error_message = 'Run did not finish (process stopped, or cleaned but never loaded)' "
+                "WHERE status = 'RUNNING' AND run_id IS DISTINCT FROM %s", (keep_run_id,)).rowcount
             if stale and stale > 0:
                 log.warning("Marked %d interrupted earlier transform run(s) as FAILED", stale)
 
@@ -315,15 +400,71 @@ class TransformPipeline:
 
     # ---- commands ----------------------------------------------------------
     def transform(self) -> None:
+        """Phase 3 in one process: steps 1-6 under one advisory lock."""
         self._connect(need_lock=True)
         self._register_run()
+        out = self._clean_and_validate()
+        self._load_and_report(out)
 
+    def clean_step(self) -> None:
+        """Phase 4 task "Cleaning": steps 1-3, then the hand-off file for `load-core`."""
+        self._connect(need_lock=True)
+        self._register_run()
+        t0 = time.monotonic()
+        out = self._clean_and_validate()
+        path = write_handoff(out, self.run_id, raw_fingerprint(self.conn), self.metrics["pre_load_validation"],
+                             time.monotonic() - t0)
+        self.metrics["handoff"] = str(path)
+        log.info("Hand-off written: %s (run %s waits for: python -m scripts.main load-core)", path, self.run_id)
+        self.failed_step = None
+
+    def load_core(self) -> None:
+        """Phase 4 task "PostgreSQL Loading": steps 4-6 for the run that `clean` prepared."""
+        banner(log, "STEP: READ HAND-OFF FROM THE CLEANING TASK")
+        handoff = read_handoff(self.settings.clean_data_dir)
+        self._connect(need_lock=True, keep_run_id=handoff["run_id"])
+        self.failed_step = "load"
+        self._resume_run(handoff)
+        self._load_and_report(self.clean)
+
+    def _resume_run(self, h: dict[str, Any]) -> None:
+        """Check that nothing changed between the two tasks, then continue the same run_id."""
+        run_id = h["run_id"]
+        row = db.query(self.conn, "SELECT status FROM staging.cleaning_runs WHERE run_id = %s", (run_id,))
+        if not row:
+            raise HandoffError(f"Run {run_id} from the hand-off is not in staging.cleaning_runs - run `clean` again")
+        if row[0]["status"] == "SUCCESS":
+            raise HandoffError(f"Run {run_id} is already loaded (status SUCCESS). Nothing to do: run `clean` "
+                               "first to prepare a new load (the Kestra flow always does both).")
+        # From here on a failure marks this run FAILED (failed_step "load"), with the reason.
+        self.run_id = run_id
+        self.run_registered = True
+        clean_dir = self.settings.clean_data_dir
+        clean_path, rejected_path = clean_dir / h["clean_file"], clean_dir / h["rejected_file"]
+        for path, key in ((clean_path, "clean_sha256"), (rejected_path, "rejected_sha256")):
+            if not path.exists():
+                raise HandoffError(f"{path} is missing - run `clean` again")
+            if file_sha256(path) != h[key]:
+                raise HandoffError(f"{path.name} changed after cleaning (SHA-256 differs) - run `clean` again")
+        now = raw_fingerprint(self.conn)
+        if now != h["raw_fingerprint"]:
+            raise HandoffError(f"staging.crashes_raw changed after cleaning (was {h['raw_fingerprint']}, "
+                               f"now {now}) - run `clean` again so the load matches the raw snapshot")
+        self.prior_seconds = float(h.get("clean_seconds") or 0)
+        self.conn.execute("UPDATE staging.cleaning_runs SET status = 'RUNNING', failed_step = NULL, "
+                          "finished_at = NULL, error_message = NULL WHERE run_id = %s", (run_id,))
+        self.clean = CleanOutput(clean_path, rejected_path, stats_from_dict(h["stats"]),
+                                 h.get("raw_source_file"), h.get("raw_loaded_at"))
+        self.metrics["pre_load_validation"] = h.get("pre_load_validation", "PASS")
+        log.info("Continuing run %s: %s verified (SHA-256), raw snapshot unchanged (%s rows)",
+                 run_id, h["clean_file"], fmt_int(now["rows"]))
+
+    def _clean_and_validate(self) -> CleanOutput:
         banner(log, "STEP 1-2: READ RAW (read-only) + CLEAN (Python rules)")
         self.failed_step = "cleaning"
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         self.clean = out = read_and_clean(self.conn, self.settings, self.run_id, now)
         s = out.stats
-        docs = self.settings.profile_output_dir
         self.conn.execute(
             "UPDATE staging.cleaning_runs SET raw_source_file = %s, raw_loaded_at = %s, raw_rows = %s, "
             "clean_rows = %s, rejected_rows = %s, duplicate_rows_removed = %s, rule_counts = %s::jsonb "
@@ -341,7 +482,11 @@ class TransformPipeline:
             self.metrics["pre_load_validation"] = "FAIL"
             raise
         self.metrics["pre_load_validation"] = "PASS (10/10 checks)"
+        return out
 
+    def _load_and_report(self, out: CleanOutput) -> None:
+        s = out.stats
+        docs = self.settings.profile_output_dir
         banner(log, "STEP 4-5: LOAD STAR SCHEMA + POST-LOAD QUALITY GATE (one transaction)")
         self.failed_step = "quality_checks"
         from .load_core import load_clean_data
@@ -387,6 +532,30 @@ class TransformPipeline:
         self.metrics["quality"] = self._quality_text(report)
         enforce(report)
 
+    def counts(self) -> None:
+        """Phase 4: read-only row counts + duplicate-key checks, for the idempotency demo.
+
+        Runs sql/idempotency_check.sql (the same file people run with psql). The last line is
+        Kestra's output syntax, so the counts also appear in the execution's Outputs tab.
+        """
+        self._connect(need_lock=False)
+        banner(log, "ROW COUNTS + DUPLICATE-KEY CHECKS (sql/idempotency_check.sql, read-only)")
+        rows = db.query(self.conn, IDEMPOTENCY_SQL.read_text(encoding="utf-8"))
+        problems, outputs = [], {}
+        for r in rows:
+            n, rule = int(r["rows"]), r["expected_on_rerun"]
+            ok = not ((rule == "must be 0" and n != 0) or (rule == "must be 1" and n != 1))
+            log.info("  %-9s %-40s %-18s %10s  %s%s", r["layer"], r["object_name"], r["measure"], fmt_int(n),
+                     rule, "" if ok else "  <-- PROBLEM")
+            if not ok:
+                problems.append(f"{r['object_name']} {r['measure']} = {n} ({rule})")
+            outputs[re.sub(r"[^a-z0-9]+", "_", f"{r['object_name']}_{r['measure']}".lower()).strip("_")[:60]] = n
+        print("::" + json.dumps({"outputs": outputs}) + "::", flush=True)  # Kestra task outputs
+        self.metrics["counts"] = f"{len(rows)} measures, {len(problems)} problem(s)"
+        if problems:
+            raise RuntimeError("Integrity problem after the load: " + "; ".join(problems))
+        log.info("No duplicate keys, no broken links: re-running the flow on the same data gives the same counts.")
+
     def bad_data_test(self) -> None:
         from .bad_data_test import run_bad_data_test
 
@@ -429,7 +598,8 @@ class TransformPipeline:
         log.info("Start (UTC): %s | database %s", self.started.isoformat(timespec="seconds"), self.settings.db_target)
         code, error = EXIT_OK, None
         try:
-            {"transform": self.transform, "quality": self.quality, "bad-data-test": self.bad_data_test}[self.command]()
+            {"transform": self.transform, "clean": self.clean_step, "load-core": self.load_core,
+             "counts": self.counts, "quality": self.quality, "bad-data-test": self.bad_data_test}[self.command]()
         except PreLoadValidationError as exc:
             code, error = EXIT_VALIDATION, exc
             log.error("PIPELINE HALTED at pre-load validation: %s", exc)
@@ -439,7 +609,7 @@ class TransformPipeline:
             for r in exc.report.failed:  # name every failed rule right above the halt message
                 log.error("FAILED RULE %s - %s", r.check_id, r.check_name)
             log.error("PIPELINE HALTED: %s", exc)
-            if self.command == "transform":
+            if self.command in ("transform", "load-core"):
                 log.error("The load was ROLLED BACK: core keeps its previous data; the views were not refreshed.")
         except KeyboardInterrupt as exc:
             code, error = 130, exc
@@ -453,12 +623,16 @@ class TransformPipeline:
         return code
 
     def _finish(self, code: int, error: BaseException | None) -> None:
-        duration = round(time.monotonic() - self.t0, 1)
+        duration = round(time.monotonic() - self.t0 + self.prior_seconds, 1)
         # A failure in the downstream view step happens AFTER the commit: the data itself is valid.
         status = "SUCCESS" if code == EXIT_OK or (error is not None and self.failed_step == "analytics") else "FAILED"
         if self.conn is not None:
             try:
-                if self.run_registered:
+                if self.run_registered and self.command == "clean" and error is None:
+                    # Phase 4: the run stays RUNNING until the load-core task finishes it.
+                    self.conn.execute("UPDATE staging.cleaning_runs SET failed_step = NULL WHERE run_id = %s",
+                                      (self.run_id,))
+                elif self.run_registered:
                     self.conn.execute(
                         "UPDATE staging.cleaning_runs "
                         "SET status = CASE WHEN %s = 'SUCCESS' THEN status ELSE 'FAILED' END,"
@@ -493,6 +667,10 @@ class TransformPipeline:
             ("Post-load quality", self.metrics["quality"]),
             ("Analytical views", self.metrics["analytics"]),
         ]
+        if "handoff" in self.metrics:
+            rows.append(("Hand-off for load-core", self.metrics["handoff"]))
+        if "counts" in self.metrics:
+            rows.append(("Row-count checks", self.metrics["counts"]))
         if error is not None:
             rows += [("Failed step", self.failed_step or self.command),
                      ("Error", f"{type(error).__name__}: {error}"[:300])]

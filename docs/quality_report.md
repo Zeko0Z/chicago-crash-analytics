@@ -2,8 +2,8 @@
 
 > Generated automatically by `scripts/quality_checks.py`. Rules and thresholds: [DATA_QUALITY.md](../DATA_QUALITY.md).
 
-- **Run id:** `20261123T060635Z-9373eb`
-- **Checked:** 2026-11-23T06:15:40+00:00 on search_path `core, staging, public` (transform-gate)
+- **Run id:** `20261201T125915Z-91ab3e`
+- **Checked:** 2026-12-01T13:05:38+00:00 on search_path `core, staging, public` (transform-gate)
 - **Overall:** PASS - all mandatory checks passed (0 mandatory FAIL, 0 warning(s))
 
 | Check | Category | Rule | Severity | Measured | Allowed | Unit | Status |
@@ -21,17 +21,17 @@
 | FK07 | B. Foreign key | every damage_category_id exists in damage_category | MANDATORY | 0 | <= 0 | orphan rows | PASS |
 | FK08 | B. Foreign key | no dimension table is empty (6 dimensions) | MANDATORY | 0 | <= 0 | empty tables | PASS |
 | FK09 | B. Foreign key | every category label found its dimension row (load-time) | MANDATORY | 0 | <= 0 | unmapped labels | PASS |
-| IN01 | E. Raw vs clean | raw rows in staging.crashes_raw | INFO | 1,115,837 |  | rows | INFO |
-| IN02 | E. Raw vs clean | clean rows loaded into crashes | INFO | 1,115,837 |  | rows | INFO |
+| IN01 | E. Raw vs clean | raw rows in staging.crashes_raw | INFO | 1,117,933 |  | rows | INFO |
+| IN02 | E. Raw vs clean | clean rows loaded into crashes | INFO | 1,117,933 |  | rows | INFO |
 | IN03 | E. Raw vs clean | rejected rows of the latest run (incl. duplicates) | INFO | 0 |  | rows | INFO |
 | NL01 | C. Null threshold | crash_date is never NULL (required for all questions) | MANDATORY | 0 | <= 0 | % NULL | PASS |
 | NL02 | C. Null threshold | crash_hour / day_of_week / month never NULL (Q1) | MANDATORY | 0 | <= 0 | % NULL | PASS |
-| NL03 | C. Null threshold | injuries_total NULL <= 1% (Q1, Q2, Q3) | MANDATORY | 0.2145 | <= 1 | % NULL | PASS |
+| NL03 | C. Null threshold | injuries_total NULL <= 1% (Q1, Q2, Q3) | MANDATORY | 0.2148 | <= 1 | % NULL | PASS |
 | NL04 | C. Null threshold | prim_contributory_cause_id NULL <= 1% (Q2) | MANDATORY | 0 | <= 1 | % NULL | PASS |
 | NL05 | C. Null threshold | weather_condition_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
 | NL06 | C. Null threshold | lighting_condition_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
 | NL07 | C. Null threshold | damage_category_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
-| NL08 | C. Null threshold | latitude/longitude NULL <= 2% (maps only, not the 3 questions) | WARNING | 0.7919 | <= 2 | % NULL | PASS |
+| NL08 | C. Null threshold | latitude/longitude NULL <= 2% (maps only, not the 3 questions) | WARNING | 0.7935 | <= 2 | % NULL | PASS |
 | NR01 | D. Numeric range | no negative counts (injuries, units, lanes, speed, street no.) | MANDATORY | 0 | <= 0 | rows | PASS |
 | NR02 | D. Numeric range | hour 0-23, day of week 1-7, month 1-12 | MANDATORY | 0 | <= 0 | rows | PASS |
 | NR03 | D. Numeric range | posted_speed_limit is a multiple of 5 between 5 and 70 | MANDATORY | 0 | <= 0 | rows | PASS |

@@ -37,7 +37,7 @@ from .logger import banner, fmt_bytes, fmt_duration, fmt_int, setup_logging, sum
 
 log = logging.getLogger("pipeline")
 
-PHASE3_COMMANDS = {"transform", "quality", "bad-data-test"}
+PHASE3_COMMANDS = {"transform", "quality", "bad-data-test", "clean", "load-core", "counts"}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -59,6 +59,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p_prof.add_argument("--no-notes-update", action="store_true", help="do not update docs/phase2_notes.md")
     # Phase 3
     sub.add_parser("transform", help="Phase 3: clean raw -> pre-load validation -> load star schema -> quality gate")
+    # Phase 4 (Kestra): the same transform, split into two tasks
+    sub.add_parser("clean", help="Phase 4: clean raw + pre-load validation only, then write the hand-off file")
+    sub.add_parser("load-core", help="Phase 4: load the cleaned run into the star schema + quality gate + views")
+    sub.add_parser("counts", help="Phase 4: row counts and duplicate-key checks (sql/idempotency_check.sql)")
     sub.add_parser("quality", help="Phase 3: run the post-load quality checks (sql/quality_checks.sql) now")
     sub.add_parser("bad-data-test", help="Phase 3: Scenario B - planted bad data must be caught (exit 3)")
     args = parser.parse_args(argv)

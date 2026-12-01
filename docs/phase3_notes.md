@@ -54,14 +54,14 @@ Pre-2017 crashes (8.9 %) are **kept**, because they are valid history. The views
 ### 4a. Verified on the loaded data (written automatically by `transform`)
 
 <!-- CLEANING-SUMMARY:START -->
-_Verified on the loaded data by run `20261123T060635Z-9373eb` (raw snapshot `crashes_20261123T050910Z-1328e9.csv`). Full report: [`cleaning_report.md`](cleaning_report.md)._
+_Verified on the loaded data by run `20261201T125915Z-91ab3e` (raw snapshot `crashes_20261201T115234Z-4ef34b.csv`). Full report: [`cleaning_report.md`](cleaning_report.md)._
 
 | Raw rows | Clean rows loaded | Rejected rows | of which duplicates |
 |---:|---:|---:|---:|
-| 1,115,837 | 1,115,837 | 0 | 0 |
+| 1,117,933 | 1,117,933 | 0 | 0 |
 
 - Rejected by rule: none.
-- Values fixed by rule: V07_SPEED_ZERO 7,950, V08_SPEED_INVALID 827, V09_LANES_IMPLAUSIBLE 190, V11_COORDINATES_INVALID 75, V01_WHITESPACE 1, V13_POLICE_BEFORE_CRASH 1.
+- Values fixed by rule: V07_SPEED_ZERO 7,953, V08_SPEED_INVALID 830, V09_LANES_IMPLAUSIBLE 190, V11_COORDINATES_INVALID 75, V01_WHITESPACE 1, V13_POLICE_BEFORE_CRASH 1.
 <!-- CLEANING-SUMMARY:END -->
 
 ### 4b. Expected from the source (API aggregates, 21 Nov 2026)
@@ -167,7 +167,7 @@ There are 4 layers, described in full in [`DATA_QUALITY.md`](../DATA_QUALITY.md)
 Results are stored per run in `staging.quality_check_results` and `docs/quality_report.md`. The raw-vs-clean equation `raw = clean + rejected` is checked three times: in Python (P08), in SQL (RC01–RC04) and by a CHECK constraint on `cleaning_runs`.
 
 <!-- QUALITY-SUMMARY:START -->
-_Verified by the quality gate at 2026-11-23T06:15:40+00:00. Full table: [`quality_report.md`](quality_report.md)._
+_Verified by the quality gate at 2026-12-01T13:05:38+00:00. Full table: [`quality_report.md`](quality_report.md)._
 
 - **40 of 40 checks PASS**, 0 mandatory FAIL, warnings: none.
 <!-- QUALITY-SUMMARY:END -->

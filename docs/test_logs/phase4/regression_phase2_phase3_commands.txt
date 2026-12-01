@@ -1,0 +1,16 @@
+== python -m scripts.main check
+ Status                 : SUCCESS
+== python -m scripts.main transform
+ Result: 40 checks, 40 PASS, 0 FAIL (mandatory), 0 WARNING
+ Status              : SUCCESS
+ Exit code           : 0
+== python -m scripts.main quality
+ Result: 39 checks, 39 PASS, 0 FAIL (mandatory), 0 WARNING
+ Status              : SUCCESS
+ Exit code           : 0
+== python -m scripts.main bad-data-test
+ Result: 39 checks, 39 PASS, 0 FAIL (mandatory), 0 WARNING
+ Result: 39 checks, 34 PASS, 4 FAIL (mandatory), 1 WARNING
+ PIPELINE HALTED: 4 mandatory quality check(s) FAILED: FK01 (every weather_condition_id exists in weather_condition: measured 1 > allowed 0), NR01 (no negative counts (injur
+ Status              : FAILED
+ Exit code           : 3

@@ -1,10 +1,10 @@
 # Analytical Views - results after the last successful load
 
-> Generated automatically by `scripts/transformation.py` (run `20261123T060635Z-9373eb`) after all mandatory quality checks passed. SQL: [`sql/views.sql`](../sql/views.sql), [`sql/analytical_queries.sql`](../sql/analytical_queries.sql).
+> Generated automatically by `scripts/transformation.py` (run `20261201T125915Z-91ab3e`) after all mandatory quality checks passed. SQL: [`sql/views.sql`](../sql/views.sql), [`sql/analytical_queries.sql`](../sql/analytical_queries.sql).
 
 | View | Rows |
 |---|---:|
-| `analytics.v_crashes_enriched` | 1,115,837 |
+| `analytics.v_crashes_enriched` | 1,117,933 |
 | `analytics.v_q1_injury_rate_by_day_hour` | 168 |
 | `analytics.v_q2_cause_severity` | 26 |
 | `analytics.v_q3_weather_lighting_risk` | 25 |

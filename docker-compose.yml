@@ -1,12 +1,14 @@
 # =============================================================================
-# Chicago Traffic Crash Analytics - local environment (Phase 1 + Phase 2)
+# Chicago Traffic Crash Analytics - local environment (Phase 1 to Phase 4)
 # Services : PostgreSQL 16 (database) + pgAdmin 4 (web admin UI)      [Phase 1]
 #            ingestion - Python raw ingestion, runs on demand          [Phase 2]
 #            transform - Python cleaning + validation + quality gate   [Phase 3]
+#            kestra + kestra_postgres - workflow orchestration         [Phase 4]
 # Usage    : cp .env.example .env            # then edit the values
-#            docker compose up -d            # start PostgreSQL + pgAdmin
-#            docker compose run --rm ingestion   # Phase 2: source -> staging.crashes_raw
-#            docker compose run --rm transform   # Phase 3: staging -> clean star schema in core
+#            docker compose up -d --build    # start PostgreSQL + pgAdmin + Kestra
+#            open http://localhost:8080      # Kestra UI -> flow chicago.crashes / main_pipeline
+#            docker compose run --rm ingestion   # (manual) Phase 2: source -> staging.crashes_raw
+#            docker compose run --rm transform   # (manual) Phase 3: staging -> clean star schema in core
 # All credentials come from the .env file (never committed to Git).
 # =============================================================================
 
@@ -25,6 +27,21 @@ x-pipeline-env: &pipeline-env
   POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   TZ: ${TZ:-UTC}
+
+# Phase 2 ingestion settings (used by the ingestion job and by Kestra's ingestion task)
+x-ingestion-env: &ingestion-env
+  SOURCE_CSV_URL: ${SOURCE_CSV_URL:-https://data.cityofchicago.org/api/views/85ca-t3if/rows.csv?accessType=DOWNLOAD}
+  SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
+  HTTP_READ_TIMEOUT: ${HTTP_READ_TIMEOUT:-300}
+  HTTP_MAX_RETRIES: ${HTTP_MAX_RETRIES:-3}
+  RAW_KEEP_FILES: ${RAW_KEEP_FILES:-3}
+  LOAD_MIN_ROW_RATIO: ${LOAD_MIN_ROW_RATIO:-0.9}
+  IGNORE_UNKNOWN_COLUMNS: ${IGNORE_UNKNOWN_COLUMNS:-false}
+
+# Phase 3 transform settings (used by the transform job and by Kestra's cleaning/loading tasks)
+x-transform-env: &transform-env
+  MAX_REJECT_RATIO: ${MAX_REJECT_RATIO:-0.01}
+  CLEAN_KEEP_FILES: ${CLEAN_KEEP_FILES:-2}
 
 services:
   # ---------------------------------------------------------------------------
@@ -117,15 +134,8 @@ services:
     profiles: ["ingestion"]
     restart: "no"
     environment:
-      <<: *pipeline-env
       # Source and behaviour (defaults are fine; see .env.example)
-      SOURCE_CSV_URL: ${SOURCE_CSV_URL:-https://data.cityofchicago.org/api/views/85ca-t3if/rows.csv?accessType=DOWNLOAD}
-      SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
-      HTTP_READ_TIMEOUT: ${HTTP_READ_TIMEOUT:-300}
-      HTTP_MAX_RETRIES: ${HTTP_MAX_RETRIES:-3}
-      RAW_KEEP_FILES: ${RAW_KEEP_FILES:-3}
-      LOAD_MIN_ROW_RATIO: ${LOAD_MIN_ROW_RATIO:-0.9}
-      IGNORE_UNKNOWN_COLUMNS: ${IGNORE_UNKNOWN_COLUMNS:-false}
+      <<: [*pipeline-env, *ingestion-env]
     volumes:
       # Landing zone: the untouched CSV export is saved here (ignored by Git)
       - ./data/raw:/app/data/raw
@@ -159,9 +169,7 @@ services:
     restart: "no"
     command: ["transform"]
     environment:
-      <<: *pipeline-env
-      MAX_REJECT_RATIO: ${MAX_REJECT_RATIO:-0.01}
-      CLEAN_KEEP_FILES: ${CLEAN_KEEP_FILES:-2}
+      <<: [*pipeline-env, *transform-env]
     volumes:
       # Cleaned + rejected CSV files written before the load (ignored by Git)
       - ./data/clean:/app/data/clean
@@ -169,6 +177,115 @@ services:
       # Reports: docs/cleaning_report.md, quality_report.md, analytics_report.md, bad_data_test_report.md
       - ./docs:/app/docs
     depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - crashes_net
+
+  # ---------------------------------------------------------------------------
+  # Phase 4 - Kestra's own metadata database (flows, executions, logs, queue).
+  # Separate from the project database on purpose: Kestra's tables never mix
+  # with the crash data, and resetting one does not touch the other.
+  # Same image as "postgres" above, so nothing new to download.
+  # ---------------------------------------------------------------------------
+  kestra_postgres:
+    image: postgres:16-alpine
+    container_name: crashes_kestra_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kestra
+      POSTGRES_USER: ${KESTRA_DB_USER:-kestra}
+      POSTGRES_PASSWORD: ${KESTRA_DB_PASSWORD:?Set KESTRA_DB_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - kestra_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - crashes_net
+
+  # ---------------------------------------------------------------------------
+  # Phase 4 - Kestra (open-source edition) orchestrates the pipeline.
+  # UI + API: http://localhost:${KESTRA_PORT:-8080}  (login = KESTRA_ADMIN_EMAIL / KESTRA_ADMIN_PASSWORD)
+  # The flow file flows/main_pipeline.yaml is loaded at start-up (folder ./flows is watched).
+  # Its tasks run "python -m scripts.main <command>" INSIDE this container (Process task
+  # runner), on the crashes_net network, so the scripts reach the database at host
+  # "postgres", port 5432 - exactly like the ingestion and transform jobs above.
+  # ---------------------------------------------------------------------------
+  kestra:
+    build:
+      context: .
+      dockerfile: Dockerfile.kestra
+    image: chicago-crashes-kestra:v2.0.13
+    container_name: crashes_kestra
+    restart: unless-stopped
+    # Kestra waits up to 5 minutes for running tasks before it stops (official default + 1 min)
+    stop_grace_period: 6m
+    command: server standalone
+    ports:
+      # Bound to 127.0.0.1: the UI/API is reachable only from this computer
+      - "127.0.0.1:${KESTRA_PORT:-8080}:8080"
+    environment:
+      # Settings for the pipeline scripts that the flow's tasks run (same values as the jobs above).
+      # The tasks inherit these variables; the flow file contains no password.
+      <<: [*pipeline-env, *ingestion-env, *transform-env]
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://kestra_postgres:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: "${KESTRA_DB_USER:-kestra}"
+            password: "${KESTRA_DB_PASSWORD:?Set KESTRA_DB_PASSWORD in .env}"
+        kestra:
+          server:
+            basic-auth:
+              # UI/API login. Kestra requires a valid e-mail address and a password with
+              # at least 8 characters, an upper-case letter and a digit (see .env.example).
+              username: "${KESTRA_ADMIN_EMAIL:?Set KESTRA_ADMIN_EMAIL in .env}"
+              password: "${KESTRA_ADMIN_PASSWORD:?Set KESTRA_ADMIN_PASSWORD in .env}"
+          repository:
+            type: postgres
+          queue:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: /app/storage
+          url: http://localhost:${KESTRA_PORT:-8080}/
+          plugins:
+            configurations:
+              # A laptop that was off at the scheduled time must NOT start a 1 M-row run
+              # by itself when Kestra starts again (e.g. at the beginning of the lab).
+              - type: io.kestra.plugin.core.trigger.Schedule
+                values:
+                  recoverMissedSchedules: NONE
+        micronaut:
+          io:
+            watch:
+              # Local flow sync: every *.yaml in ./flows is loaded at start-up.
+              enabled: true
+              paths:
+                - /app/flows
+    volumes:
+      # Kestra's internal storage (task outputs such as the report files); survives restarts
+      - kestra_data:/app/storage
+      # Flow definitions from the repository (read-write: an edit saved in the UI is written back)
+      - ./flows:/app/flows
+      # The pipeline code, read-only: Kestra runs the repository's scripts and SQL unchanged
+      - ./scripts:/opt/chicago/scripts:ro
+      - ./sql:/opt/chicago/sql:ro
+      # The same data, log and report folders as the ingestion / transform jobs
+      - ./data/raw:/opt/chicago/data/raw
+      - ./data/clean:/opt/chicago/data/clean
+      - ./logs:/opt/chicago/logs
+      - ./docs:/opt/chicago/docs
+    depends_on:
+      kestra_postgres:
+        condition: service_healthy
       postgres:
         condition: service_healthy
     networks:
@@ -200,6 +317,11 @@ volumes:
     name: crashes_postgres_data
   pgadmin_data:
     name: crashes_pgadmin_data
+  # Phase 4: Kestra metadata database and internal storage
+  kestra_postgres_data:
+    name: crashes_kestra_postgres_data
+  kestra_data:
+    name: crashes_kestra_data
 
 networks:
   crashes_net:

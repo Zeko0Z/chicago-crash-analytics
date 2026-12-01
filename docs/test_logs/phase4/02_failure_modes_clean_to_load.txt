@@ -1,0 +1,22 @@
+state before tests: 20001 raw / 20000 core / 7 weather
+T1 load-core again after a successful run (nothing new to load)
+   exit=1  already loaded (status SUCCESS). Nothing to do: run `clean` first to prepare a new load (the Kestra flow alway
+   data: 20001 raw / 20000 core / 7 weather
+T2 clean, then a new ingestion changes staging.crashes_raw, then load-core
+   exit=1  staging.crashes_raw changed after cleaning (was {'rows': 20001, 'source_file': 'crashes
+   run: FAILED | failed_step=load | HandoffError: staging.crashes_raw changed after cleaning (was {'rows': 20001, 'source_file': 'crashes_20261129T140545Z-c271a9.csv', 'loaded_at': '2026
+   data: 20001 raw / 20000 core / 7 weather
+T3 clean, then the clean CSV is modified before load-core
+   exit=1  changed after cleaning (SHA-256 differs)
+   run: FAILED | failed_step=load | HandoffError: crashes_clean_20261129T140630Z-53d362.csv changed after cleaning (SHA-256 differs) - run `clean` again
+   data: 20001 raw / 20000 core / 7 weather
+T4 bad value reaches the load (simulated cleaning bug + matching checksum) -> Gate 2 must ROLL BACK
+   exit=3
+    FAILED RULE FK09 - every category label found its dimension row (load-time)
+    The load was ROLLED BACK: core keeps its previous data; the views were not refreshed.
+   run: FAILED | failed_step=quality_checks | QualityCheckError: 1 mandatory quality check(s) FAILED: FK09 (every category label found its dimension row (load-time): measured 1 > allowed 0)
+   data: 20001 raw / 20000 core / 7 weather
+T5 recovery: clean + load-core again
+   exit=0  COMMIT: core.crashes now holds 20,000 clean rows
+   run: SUCCESS | failed_step=- | -
+   data: 20001 raw / 20000 core / 7 weather

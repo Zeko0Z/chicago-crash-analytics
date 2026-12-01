@@ -1,0 +1,272 @@
+=== LAB RUN of chicago.crashes.failure_demo (main_failure_demo.yaml) execution 29fb35d04db34e3aa5b216 inputs={}
+14:06:05 INFO  [row_counts_before] $ cd /home/claude/p4lab/opt/chicago && /usr/local/bin/python3 -m scripts.main counts
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=counts | run_id=20261129T140605Z-d7bc73
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | Start (UTC): 2026-11-29T14:06:05+00:00 | database 127.0.0.1:55432/chicago_crashes
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/chicago_crashes as user 'crash_admin' (attempt 1/5)
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'chicago_crashes'
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 20,001 rows now
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ROW COUNTS + DUPLICATE-KEY CHECKS (sql/idempotency_check.sql, read-only)
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:05 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   raw       staging.crashes_raw                      rows                   20,001  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   raw       staging.crashes_raw                      snapshots                   1  must be 1
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.crashes                             rows                   20,000  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.crashes                             duplicate ids               0  must be 0
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.crashes                             orphan foreign keys          0  must be 0
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.weather_condition                   rows                        7  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.lighting_condition                  rows                        6  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.roadway_surface_condition           rows                        4  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.first_crash_type                    rows                        6  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.contributory_cause                  rows                       12  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      core.damage_category                     rows                        3  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      all 6 dimension tables                   duplicate labels            0  must be 0
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   core      staging.crashes_rejected                 rows (latest run)           1  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   analytics analytics.v_q1_injury_rate_by_day_hour   rows                      168  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   analytics analytics.v_q2_cause_severity            rows                       10  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   analytics analytics.v_q3_weather_lighting_risk     rows                        7  unchanged
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   audit     staging.ingestion_runs                   runs                        3  +1 per run
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform |   audit     staging.cleaning_runs                    runs                        3  +1 per run
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | No duplicate keys, no broken links: re-running the flow on the same data gives the same counts.
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | ========================================================================
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | PHASE 3 SUMMARY
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | ------------------------------------------------------------------------
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Run ID              : 20261129T140605Z-d7bc73
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Command             : counts
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Status              : SUCCESS
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Exit code           : 0
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Duration            : 1.6s
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Raw rows read       : n/a
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Clean rows          : n/a
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Rejected rows       : n/a
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Pre-load validation : not run
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Rows loaded in core : n/a
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Post-load quality   : not run
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Analytical views    : not run
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | Row-count checks    : 18 measures, 0 problem(s)
+14:06:06 INFO  [row_counts_before] 2026-11-29 14:06:06 UTC | INFO    | transform | ========================================================================
+14:06:06 STATE [row_counts_before] SUCCESS in 1.7s
+14:06:06 INFO  [quality_gate_with_planted_bad_data] $ cd /home/claude/p4lab/opt/chicago && /usr/local/bin/python3 -m scripts.main bad-data-test
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=bad-data-test | run_id=20261129T140607Z-0fcb2d
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Start (UTC): 2026-11-29T14:06:07+00:00 | database 127.0.0.1:55432/chicago_crashes
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/chicago_crashes as user 'crash_admin' (attempt 1/5)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'chicago_crashes'
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 20,001 rows now
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Applying sql/phase3_schema.sql (Phase 3 constraints + audit tables, idempotent)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | SCENARIO B - INTENTIONAL BAD DATA (isolated copies; production data is never touched)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | B1: PYTHON PRE-LOAD VALIDATION on a corrupted copy of the clean file
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Planted in a copy of crashes_clean_20261129T140557Z-46aaa8.csv: duplicate id (line 13), injuries_total=-3 (line 22), damage='UNKNOWN DAMAGE' (line 32), empty crash_date (line 42)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  | Pre-load validation summary:
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P01 clean file exists and is not empty
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P02 header has the expected 48 columns in order
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P03 every record has 48 fields
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P05 values convert to their PostgreSQL types
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P08 row counts reconcile (raw = clean + rejected)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P09 rejected rows <= 1.0% of raw rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | validate  |   [PASS] P10 rejected-rows file is valid
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | B2: POST-LOAD SQL CHECKS on the isolated schema qa_test (no constraints)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | qa_test.crashes: 1000 real rows copied from core (tables without PK/FK/CHECK)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Baseline (before planting errors) - every mandatory check must PASS:
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Post-load quality checks on [qa_test] (bad-data-test):
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV01 is_undetermined is TRUE exactly for UNABLE TO DETERMINE / NOT APPLICAB measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV02 dimension labels are trimmed and upper case (one spelling per category measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV03 damage_category still has exactly the 3 official bands                 measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV04 weather labels outside the 12 verified in Phase 1 (new label = review  measured=0 allowed<=0 labels (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK01 every weather_condition_id exists in weather_condition                 measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK02 every lighting_condition_id exists in lighting_condition               measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK03 every roadway_surface_condition_id exists in roadway_surface_condition measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK04 every first_crash_type_id exists in first_crash_type                   measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK05 every prim_contributory_cause_id exists in contributory_cause          measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK06 every sec_contributory_cause_id exists in contributory_cause           measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK07 every damage_category_id exists in damage_category                     measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK08 no dimension table is empty (6 dimensions)                             measured=0 allowed<=0 empty tables (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN01 raw rows in staging.crashes_raw                                        1,000 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN02 clean rows loaded into crashes                                         1,000 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN03 rejected rows of the latest run (incl. duplicates)                     0 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL01 crash_date is never NULL (required for all questions)                  measured=0 allowed<=0 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL02 crash_hour / day_of_week / month never NULL (Q1)                       measured=0 allowed<=0 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL03 injuries_total NULL <= 1% (Q1, Q2, Q3)                                 measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL04 prim_contributory_cause_id NULL <= 1% (Q2)                             measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL05 weather_condition_id NULL <= 1% (Q3)                                   measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL06 lighting_condition_id NULL <= 1% (Q3)                                  measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL07 damage_category_id NULL <= 1% (Q3)                                     measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL08 latitude/longitude NULL <= 2% (maps only, not the 3 questions)         measured=0.1 allowed<=2 % NULL (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR01 no negative counts (injuries, units, lanes, speed, street no.)         measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR02 hour 0-23, day of week 1-7, month 1-12                                 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR03 posted_speed_limit is a multiple of 5 between 5 and 70                 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR04 lane_cnt between 0 and 12                                              measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR05 num_units at least 1                                                   measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR06 coordinates inside the Chicago area (lat 41.6-42.1, lon -88.0 to -87.5 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR07 crash_date is not in the future                                        measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR08 hour / day of week / month agree with crash_date                       measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR09 police notified on or after the crash                                  measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR10 injuries_total equals the sum of its 4 parts (source issue, reported o measured=0 allowed<=0 rows (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] PK01 crashes.crash_record_id has no duplicates                              measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] PK02 crashes.crash_record_id is never NULL or empty                         measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] PK03 dimension tables have no duplicate id or label                         measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC01 raw rows = clean rows + rejected rows (latest run)                     measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC02 rows in crashes = clean rows of the latest run                         measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC03 every rejected row is recorded in crashes_rejected with a reason       measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC04 every raw crash_record_id is either in crashes or in crashes_rejected  measured=0 allowed<=0 untraceable ids (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC05 rejected rows <= 1% of raw rows                                        measured=0 allowed<=1 % of raw (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC06 the fact table was built from the raw snapshot now in staging          measured=0 allowed<=0 mismatch (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Result: 39 checks, 39 PASS, 0 FAIL (mandatory), 0 WARNING
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Planted: 1 duplicate primary key, injuries_total = -5 on 1 row, weather_condition_id = 9999 (no such dimension row) on 1 row
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Checks after planting the errors:
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Post-load quality checks on [qa_test] (bad-data-test):
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV01 is_undetermined is TRUE exactly for UNABLE TO DETERMINE / NOT APPLICAB measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV02 dimension labels are trimmed and upper case (one spelling per category measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV03 damage_category still has exactly the 3 official bands                 measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] CV04 weather labels outside the 12 verified in Phase 1 (new label = review  measured=0 allowed<=0 labels (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK02 every lighting_condition_id exists in lighting_condition               measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK03 every roadway_surface_condition_id exists in roadway_surface_condition measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK04 every first_crash_type_id exists in first_crash_type                   measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK05 every prim_contributory_cause_id exists in contributory_cause          measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK06 every sec_contributory_cause_id exists in contributory_cause           measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK07 every damage_category_id exists in damage_category                     measured=0 allowed<=0 orphan rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] FK08 no dimension table is empty (6 dimensions)                             measured=0 allowed<=0 empty tables (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN01 raw rows in staging.crashes_raw                                        1,000 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN02 clean rows loaded into crashes                                         1,001 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [INFO] IN03 rejected rows of the latest run (incl. duplicates)                     0 rows
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL01 crash_date is never NULL (required for all questions)                  measured=0 allowed<=0 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL02 crash_hour / day_of_week / month never NULL (Q1)                       measured=0 allowed<=0 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL03 injuries_total NULL <= 1% (Q1, Q2, Q3)                                 measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL04 prim_contributory_cause_id NULL <= 1% (Q2)                             measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL05 weather_condition_id NULL <= 1% (Q3)                                   measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL06 lighting_condition_id NULL <= 1% (Q3)                                  measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL07 damage_category_id NULL <= 1% (Q3)                                     measured=0 allowed<=1 % NULL (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NL08 latitude/longitude NULL <= 2% (maps only, not the 3 questions)         measured=0.0999 allowed<=2 % NULL (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR02 hour 0-23, day of week 1-7, month 1-12                                 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR03 posted_speed_limit is a multiple of 5 between 5 and 70                 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR04 lane_cnt between 0 and 12                                              measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR05 num_units at least 1                                                   measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR06 coordinates inside the Chicago area (lat 41.6-42.1, lon -88.0 to -87.5 measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR07 crash_date is not in the future                                        measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR08 hour / day of week / month agree with crash_date                       measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] NR09 police notified on or after the crash                                  measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | WARNING | bad_data  |   [WARN] NR10 injuries_total equals the sum of its 4 parts (source issue, reported o measured=1 allowed<=0 rows (WARNING)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] PK02 crashes.crash_record_id is never NULL or empty                         measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] PK03 dimension tables have no duplicate id or label                         measured=0 allowed<=0 rows (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC01 raw rows = clean rows + rejected rows (latest run)                     measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC03 every rejected row is recorded in crashes_rejected with a reason       measured=0 allowed<=0 rows difference (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC04 every raw crash_record_id is either in crashes or in crashes_rejected  measured=0 allowed<=0 untraceable ids (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC05 rejected rows <= 1% of raw rows                                        measured=0 allowed<=1 % of raw (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   [PASS] RC06 the fact table was built from the raw snapshot now in staging          measured=0 allowed<=0 mismatch (MANDATORY)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Result: 39 checks, 34 PASS, 4 FAIL (mandatory), 1 WARNING
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | B3: DATABASE CONSTRAINTS (copy of core.crashes WITH its PK and CHECK constraints)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   duplicate primary key     -> rejected by PostgreSQL: ERROR: duplicate key value violates unique constraint "crashes_constrained_pkey" DETAIL: Key (crash_record_id)=(000000000000000000000000000000000000000000000000
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   negative injuries_total   -> rejected by PostgreSQL: ERROR: new row for relation "crashes_constrained" violates check constraint "chk_injuries_non_negative" DETAIL: Failing row contains (qa-negative, 2022-05-27 09
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  |   orphan foreign key        -> rejected by PostgreSQL: ERROR: insert or update on table "crashes_constrained" violates foreign key constraint "crashes_constrained_weather_condition_id_fkey" DETAIL: Key (weather_cond
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Cleanup: schema qa_test dropped - database back to its valid state
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Production check: core.crashes and staging.crashes_raw UNCHANGED (core rows, raw rows before (20000, 20001), after (20000, 20001); load times compared too)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | bad_data  | Bad-data test report written: /home/claude/p4lab/opt/chicago/docs/bad_data_test_report.md
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | PHASE 3 SUMMARY
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ------------------------------------------------------------------------
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Run ID              : 20261129T140607Z-0fcb2d
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Command             : bad-data-test
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Status              : FAILED
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Exit code           : 3
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Duration            : 0.2s
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Raw rows read       : n/a
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Clean rows          : n/a
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Rejected rows       : n/a
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Pre-load validation : FAIL as expected (P04, P06, P07)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Rows loaded in core : n/a
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Post-load quality   : FAIL as expected (FK01, NR01, PK01, RC02)
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Analytical views    : not run
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Failed step         : bad-data-test
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | Error               : QualityCheckError: 4 mandatory quality check(s) FAILED: FK01 (every weather_condition_id exists in weather_condition: measured 1 > allowed 0), NR01 (no negative counts (injuries, units, lanes, speed, street no.): measured 1 > allowed 0), PK01 (crashes.crash_record_id has no duplicates: measured 1 > 
+14:06:07 INFO  [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | validate  |   [FAIL] P04 required fields are present  <- 1 problem(s), e.g. line 42 (00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000028): crash_date is empty
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | validate  |   [FAIL] P06 values are inside their allowed domain  <- 2 problem(s), e.g. line 22 (00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014): injuries_total='-3' outside 0..32767
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | validate  |   [FAIL] P07 crash_record_id is unique  <- 1 problem(s), e.g. line 13: duplicate crash_record_id 00000000000000000000...
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  | B1 RESULT: gate 1 FAILED as expected (P04, P06, P07) -> the load would be stopped before any insert
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  |   [FAIL] FK01 every weather_condition_id exists in weather_condition                 measured=1 allowed<=0 orphan rows (MANDATORY)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  |   [FAIL] NR01 no negative counts (injuries, units, lanes, speed, street no.)         measured=1 allowed<=0 rows (MANDATORY)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  |   [FAIL] PK01 crashes.crash_record_id has no duplicates                              measured=1 allowed<=0 rows (MANDATORY)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  |   [FAIL] RC02 rows in crashes = clean rows of the latest run                         measured=1 allowed<=0 rows difference (MANDATORY)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  | B2 RESULT: 4 mandatory check(s) FAILED as expected: FK01, NR01, PK01, RC02
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | bad_data  | SCENARIO B RESULT: the quality rules detected every planted error. The pipeline halts now (exit 3).
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | transform | FAILED RULE FK01 - every weather_condition_id exists in weather_condition
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | transform | FAILED RULE NR01 - no negative counts (injuries, units, lanes, speed, street no.)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | transform | FAILED RULE PK01 - crashes.crash_record_id has no duplicates
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | transform | FAILED RULE RC02 - rows in crashes = clean rows of the latest run
+14:06:07 ERROR [quality_gate_with_planted_bad_data] 2026-11-29 14:06:07 UTC | ERROR   | transform | PIPELINE HALTED: 4 mandatory quality check(s) FAILED: FK01 (every weather_condition_id exists in weather_condition: measured 1 > allowed 0), NR01 (no negative counts (injuries, units, lanes, speed, street no.): measured 1 > allowed 0), PK01 (crashes.crash_record_id has no duplicates: measured 1 > allowed 0), RC02 (rows in crashes = clean rows of the latest run: measured 1 > allowed 0)
+14:06:07 ERROR [quality_gate_with_planted_bad_data] Command failed with exit code 3
+14:06:07 STATE [quality_gate_with_planted_bad_data] FAILED in 0.3s
+14:06:07 ERROR [report_failed_task] failure_demo: task 'quality_gate_with_planted_bad_data' FAILED as intended (execution 29fb35d04db34e3aa5b216). Open that task's logs: 'FAILED RULE ...' names each broken rule. Production data was not changed - see the next task's counts.
+14:06:07 INFO  [row_counts_after_failure] $ cd /home/claude/p4lab/opt/chicago && /usr/local/bin/python3 -m scripts.main counts
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | CHICAGO CRASHES PHASE 3 v2.0.0 | command=counts | run_id=20261129T140607Z-2848e5
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | Start (UTC): 2026-11-29T14:06:07+00:00 | database 127.0.0.1:55432/chicago_crashes
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | STEP: DATABASE CONNECTION
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | database  | Connecting to PostgreSQL at 127.0.0.1:55432/chicago_crashes as user 'crash_admin' (attempt 1/5)
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | database  | Database connection OK: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), database 'chicago_crashes'
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | database  | Target table staging.crashes_raw OK: 49 source columns (TEXT) + 2 metadata columns, 20,001 rows now
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ROW COUNTS + DUPLICATE-KEY CHECKS (sql/idempotency_check.sql, read-only)
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:07 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   raw       staging.crashes_raw                      rows                   20,001  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   raw       staging.crashes_raw                      snapshots                   1  must be 1
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.crashes                             rows                   20,000  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.crashes                             duplicate ids               0  must be 0
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.crashes                             orphan foreign keys          0  must be 0
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.weather_condition                   rows                        7  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.lighting_condition                  rows                        6  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.roadway_surface_condition           rows                        4  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.first_crash_type                    rows                        6  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.contributory_cause                  rows                       12  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      core.damage_category                     rows                        3  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      all 6 dimension tables                   duplicate labels            0  must be 0
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   core      staging.crashes_rejected                 rows (latest run)           1  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   analytics analytics.v_q1_injury_rate_by_day_hour   rows                      168  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   analytics analytics.v_q2_cause_severity            rows                       10  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   analytics analytics.v_q3_weather_lighting_risk     rows                        7  unchanged
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   audit     staging.ingestion_runs                   runs                        3  +1 per run
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform |   audit     staging.cleaning_runs                    runs                        3  +1 per run
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | No duplicate keys, no broken links: re-running the flow on the same data gives the same counts.
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | ========================================================================
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | PHASE 3 SUMMARY
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | ------------------------------------------------------------------------
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Run ID              : 20261129T140607Z-2848e5
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Command             : counts
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Status              : SUCCESS
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Exit code           : 0
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Duration            : 1.4s
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Raw rows read       : n/a
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Clean rows          : n/a
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Rejected rows       : n/a
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Pre-load validation : not run
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Rows loaded in core : n/a
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Post-load quality   : not run
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Analytical views    : not run
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | Row-count checks    : 18 measures, 0 problem(s)
+14:06:08 INFO  [row_counts_after_failure] 2026-11-29 14:06:08 UTC | INFO    | transform | ========================================================================
+=== EXECUTION 29fb35d04db34e3aa5b216: FAILED in 3.5s
+    row_counts_before                        SUCCESS
+    quality_gate_with_planted_bad_data       FAILED
+    never_runs_after_a_failure               NOT RUN
+    errors.report_failed_task                SUCCESS
+    errors.row_counts_after_failure          SUCCESS
+    outputs: {"row_counts_before": {"staging_crashes_raw_rows": 20001, "staging_crashes_raw_snapshots": 1, "core_crashes_rows": 20000, "core_crashes_duplicate_ids": 0, "core_crashes_orphan_foreign_keys": 0, "core_weather_condition_rows": 7, "core_lighting_condition_rows": 6, "core_roadway_surface_condition_rows": 4, "core_first_crash_type_rows": 6, "core_contributory_cause_rows": 12, "core_damage_category_rows": 3, "all_6_dimension_tables_duplicate_labels": 0, "staging_crashes_rejected_rows_latest_run": 1, "analytics_v_q1_injury_rate_by_day_hour_rows": 168, "analytics_v_q2_cause_severity_rows": 10, "analytics_v_q3_weather_lighting_risk_rows": 7, "staging_ingestion_runs_runs": 3, "staging_cleaning_runs_runs": 3}, "row_counts_after_failure": {"staging_crashes_raw_rows": 20001, "staging_crashes_raw_snapshots": 1, "core_crashes_rows": 20000, "core_crashes_duplicate_ids": 0, "core_crashes_orphan_foreign_keys": 0, "core_weather_condition_rows": 7, "core_lighting_condition_rows": 6, "core_roadway_surface_condition_rows": 4, "core_first_crash_type_rows": 6, "core_contributory_cause_rows": 12, "core_damage_category_rows": 3, "all_6_dimension_tables_duplicate_labels": 0, "staging_crashes_rejected_rows_latest_run": 1, "analytics_v_q1_injury_rate_by_day_hour_rows": 168, "analytics_v_q2_cause_severity_rows": 10, "analytics_v_q3_weather_lighting_risk_rows": 7, "staging_ingestion_runs_runs": 3, "staging_cleaning_runs_runs": 3}}

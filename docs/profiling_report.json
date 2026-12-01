@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-23T05:17:09+00:00",
+  "generated_at": "2026-12-01T12:57:56+00:00",
   "table": "staging.crashes_raw",
   "overview": {
-    "total_rows": 1115837,
+    "total_rows": 1117933,
     "source_files": 1,
-    "first_source_file": "crashes_20261123T050910Z-1328e9.csv",
-    "last_source_file": "crashes_20261123T050910Z-1328e9.csv",
-    "first_loaded_at": "2026-11-23 05:15:44.879752+00:00",
-    "last_loaded_at": "2026-11-23 05:15:44.879752+00:00"
+    "first_source_file": "crashes_20261201T115234Z-4ef34b.csv",
+    "last_source_file": "crashes_20261201T115234Z-4ef34b.csv",
+    "first_loaded_at": "2026-12-01 12:57:04.507789+00:00",
+    "last_loaded_at": "2026-12-01 12:57:04.507789+00:00"
   },
   "columns": [
     {
@@ -19,15 +19,15 @@
       "missing_pct": 0.0,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 1115837,
+      "distinct": 1117933,
       "max_length": 128
     },
     {
       "column": "crash_date_est_i",
       "expected_type": "flag Y/N",
-      "null": 1035368,
+      "null": 1037335,
       "blank": 0,
-      "missing": 1035368,
+      "missing": 1037335,
       "missing_pct": 92.79,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -43,7 +43,7 @@
       "missing_pct": 0.0,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 740350,
+      "distinct": 741849,
       "max_length": 22
     },
     {
@@ -65,8 +65,8 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 61814,
-      "unknown_like_pct": 5.54,
+      "unknown_like": 61996,
+      "unknown_like_pct": 5.55,
       "distinct": 19,
       "max_length": 24
     },
@@ -77,7 +77,7 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 94912,
+      "unknown_like": 95160,
       "unknown_like_pct": 8.51,
       "distinct": 8,
       "max_length": 24
@@ -89,7 +89,7 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 73396,
+      "unknown_like": 73606,
       "unknown_like_pct": 6.58,
       "distinct": 12,
       "max_length": 24
@@ -101,8 +101,8 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 56813,
-      "unknown_like_pct": 5.09,
+      "unknown_like": 56969,
+      "unknown_like_pct": 5.1,
       "distinct": 6,
       "max_length": 22
     },
@@ -125,7 +125,7 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 43457,
+      "unknown_like": 43539,
       "unknown_like_pct": 3.89,
       "distinct": 20,
       "max_length": 31
@@ -133,10 +133,10 @@
     {
       "column": "lane_cnt",
       "expected_type": "integer",
-      "null": 916787,
+      "null": 918883,
       "blank": 0,
-      "missing": 916787,
-      "missing_pct": 82.16,
+      "missing": 918883,
+      "missing_pct": 82.19,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
       "distinct": 41,
@@ -161,8 +161,8 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 114040,
-      "unknown_like_pct": 10.22,
+      "unknown_like": 114346,
+      "unknown_like_pct": 10.23,
       "distinct": 7,
       "max_length": 15
     },
@@ -173,17 +173,17 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 235576,
-      "unknown_like_pct": 21.11,
+      "unknown_like": 236228,
+      "unknown_like_pct": 21.13,
       "distinct": 7,
       "max_length": 17
     },
     {
       "column": "report_type",
       "expected_type": "category",
-      "null": 38515,
+      "null": 38606,
       "blank": 0,
-      "missing": 38515,
+      "missing": 38606,
       "missing_pct": 3.45,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -205,10 +205,10 @@
     {
       "column": "intersection_related_i",
       "expected_type": "flag Y/N",
-      "null": 860037,
+      "null": 861645,
       "blank": 0,
-      "missing": 860037,
-      "missing_pct": 77.08,
+      "missing": 861645,
+      "missing_pct": 77.07,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
       "distinct": 2,
@@ -217,9 +217,9 @@
     {
       "column": "not_right_of_way_i",
       "expected_type": "flag Y/N",
-      "null": 1066306,
+      "null": 1068325,
       "blank": 0,
-      "missing": 1066306,
+      "missing": 1068325,
       "missing_pct": 95.56,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -229,10 +229,10 @@
     {
       "column": "hit_and_run_i",
       "expected_type": "flag Y/N",
-      "null": 765188,
+      "null": 766563,
       "blank": 0,
-      "missing": 765188,
-      "missing_pct": 68.58,
+      "missing": 766563,
+      "missing_pct": 68.57,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
       "distinct": 2,
@@ -259,7 +259,7 @@
       "missing_pct": 0.0,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 843992,
+      "distinct": 845656,
       "max_length": 22
     },
     {
@@ -269,7 +269,7 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 499078,
+      "unknown_like": 500032,
       "unknown_like_pct": 44.73,
       "distinct": 40,
       "max_length": 80
@@ -281,7 +281,7 @@
       "blank": 0,
       "missing": 0,
       "missing_pct": 0.0,
-      "unknown_like": 863206,
+      "unknown_like": 864827,
       "unknown_like_pct": 77.36,
       "distinct": 40,
       "max_length": 80
@@ -295,7 +295,7 @@
       "missing_pct": 0.0,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 12089,
+      "distinct": 12092,
       "max_length": 6
     },
     {
@@ -319,7 +319,7 @@
       "missing_pct": 0.0,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 1680,
+      "distinct": 1681,
       "max_length": 31
     },
     {
@@ -337,9 +337,9 @@
     {
       "column": "photos_taken_i",
       "expected_type": "flag Y/N",
-      "null": 1099482,
+      "null": 1101543,
       "blank": 0,
-      "missing": 1099482,
+      "missing": 1101543,
       "missing_pct": 98.53,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -349,9 +349,9 @@
     {
       "column": "statements_taken_i",
       "expected_type": "flag Y/N",
-      "null": 1088587,
+      "null": 1090612,
       "blank": 0,
-      "missing": 1088587,
+      "missing": 1090612,
       "missing_pct": 97.56,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -361,9 +361,9 @@
     {
       "column": "dooring_i",
       "expected_type": "flag Y/N",
-      "null": 1112246,
+      "null": 1114336,
       "blank": 0,
-      "missing": 1112246,
+      "missing": 1114336,
       "missing_pct": 99.68,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -373,9 +373,9 @@
     {
       "column": "work_zone_i",
       "expected_type": "flag Y/N",
-      "null": 1109913,
+      "null": 1111998,
       "blank": 0,
-      "missing": 1109913,
+      "missing": 1111998,
       "missing_pct": 99.47,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -385,11 +385,11 @@
     {
       "column": "work_zone_type",
       "expected_type": "category",
-      "null": 1111357,
+      "null": 1113445,
       "blank": 0,
-      "missing": 1111357,
+      "missing": 1113445,
       "missing_pct": 99.6,
-      "unknown_like": 632,
+      "unknown_like": 633,
       "unknown_like_pct": 0.06,
       "distinct": 4,
       "max_length": 12
@@ -397,9 +397,9 @@
     {
       "column": "workers_present_i",
       "expected_type": "flag Y/N",
-      "null": 1114312,
+      "null": 1116402,
       "blank": 0,
-      "missing": 1114312,
+      "missing": 1116402,
       "missing_pct": 99.86,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -421,9 +421,9 @@
     {
       "column": "most_severe_injury",
       "expected_type": "category",
-      "null": 2410,
+      "null": 2417,
       "blank": 0,
-      "missing": 2410,
+      "missing": 2417,
       "missing_pct": 0.22,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -433,9 +433,9 @@
     {
       "column": "injuries_total",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -445,9 +445,9 @@
     {
       "column": "injuries_fatal",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -457,9 +457,9 @@
     {
       "column": "injuries_incapacitating",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -469,9 +469,9 @@
     {
       "column": "injuries_non_incapacitating",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -481,9 +481,9 @@
     {
       "column": "injuries_reported_not_evident",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -493,9 +493,9 @@
     {
       "column": "injuries_no_indication",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -505,9 +505,9 @@
     {
       "column": "injuries_unknown",
       "expected_type": "integer",
-      "null": 2394,
+      "null": 2401,
       "blank": 0,
-      "missing": 2394,
+      "missing": 2401,
       "missing_pct": 0.21,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
@@ -559,43 +559,43 @@
       "missing_pct": 0.25,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 1112988,
+      "distinct": 1115084,
       "max_length": 10
     },
     {
       "column": "latitude",
       "expected_type": "decimal",
-      "null": 8761,
+      "null": 8796,
       "blank": 0,
-      "missing": 8761,
+      "missing": 8796,
       "missing_pct": 0.79,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 365484,
+      "distinct": 365913,
       "max_length": 13
     },
     {
       "column": "longitude",
       "expected_type": "decimal",
-      "null": 8761,
+      "null": 8796,
       "blank": 0,
-      "missing": 8761,
+      "missing": 8796,
       "missing_pct": 0.79,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 365478,
+      "distinct": 365907,
       "max_length": 14
     },
     {
       "column": "location",
       "expected_type": "point",
-      "null": 8761,
+      "null": 8796,
       "blank": 0,
-      "missing": 8761,
+      "missing": 8796,
       "missing_pct": 0.79,
       "unknown_like": 0,
       "unknown_like_pct": 0.0,
-      "distinct": 365515,
+      "distinct": 365944,
       "max_length": 40
     }
   ],
@@ -610,81 +610,81 @@
   },
   "flags": [
     {
-      "Y": 70348,
-      "N": 10121,
-      "missing": 1035368,
+      "Y": 70463,
+      "N": 10135,
+      "missing": 1037335,
       "other": 0,
       "column": "crash_date_est_i",
       "missing_pct": 92.79,
       "other_values": []
     },
     {
-      "Y": 243545,
-      "N": 12255,
-      "missing": 860037,
+      "Y": 244004,
+      "N": 12284,
+      "missing": 861645,
       "other": 0,
       "column": "intersection_related_i",
-      "missing_pct": 77.08,
+      "missing_pct": 77.07,
       "other_values": []
     },
     {
-      "Y": 44943,
-      "N": 4588,
-      "missing": 1066306,
+      "Y": 45013,
+      "N": 4595,
+      "missing": 1068325,
       "other": 0,
       "column": "not_right_of_way_i",
       "missing_pct": 95.56,
       "other_values": []
     },
     {
-      "Y": 335508,
-      "N": 15141,
-      "missing": 765188,
+      "Y": 336201,
+      "N": 15169,
+      "missing": 766563,
       "other": 0,
       "column": "hit_and_run_i",
-      "missing_pct": 68.58,
+      "missing_pct": 68.57,
       "other_values": []
     },
     {
-      "Y": 12346,
-      "N": 4009,
-      "missing": 1099482,
+      "Y": 12371,
+      "N": 4019,
+      "missing": 1101543,
       "other": 0,
       "column": "photos_taken_i",
       "missing_pct": 98.53,
       "other_values": []
     },
     {
-      "Y": 22503,
-      "N": 4747,
-      "missing": 1088587,
+      "Y": 22566,
+      "N": 4755,
+      "missing": 1090612,
       "other": 0,
       "column": "statements_taken_i",
       "missing_pct": 97.56,
       "other_values": []
     },
     {
-      "Y": 2433,
-      "N": 1158,
-      "missing": 1112246,
+      "Y": 2438,
+      "N": 1159,
+      "missing": 1114336,
       "other": 0,
       "column": "dooring_i",
       "missing_pct": 99.68,
       "other_values": []
     },
     {
-      "Y": 4480,
-      "N": 1444,
-      "missing": 1109913,
+      "Y": 4488,
+      "N": 1447,
+      "missing": 1111998,
       "other": 0,
       "column": "work_zone_i",
       "missing_pct": 99.47,
       "other_values": []
     },
     {
-      "Y": 1350,
-      "N": 175,
-      "missing": 1114312,
+      "Y": 1355,
+      "N": 176,
+      "missing": 1116402,
       "other": 0,
       "column": "workers_present_i",
       "missing_pct": 99.86,
@@ -698,37 +698,37 @@
       "top_values": [
         {
           "value": "NO CONTROLS",
-          "n": 625418,
-          "pct": 56.05
+          "n": 626537,
+          "pct": 56.04
         },
         {
           "value": "TRAFFIC SIGNAL",
-          "n": 308749,
+          "n": 309325,
           "pct": 27.67
         },
         {
           "value": "STOP SIGN/FLASHER",
-          "n": 110746,
+          "n": 110952,
           "pct": 9.92
         },
         {
           "value": "UNKNOWN",
-          "n": 54090,
+          "n": 54256,
           "pct": 4.85
         },
         {
           "value": "OTHER",
-          "n": 7724,
+          "n": 7740,
           "pct": 0.69
         },
         {
           "value": "YIELD",
-          "n": 1745,
+          "n": 1748,
           "pct": 0.16
         },
         {
           "value": "OTHER REG. SIGN",
-          "n": 1279,
+          "n": 1281,
           "pct": 0.11
         },
         {
@@ -738,12 +738,12 @@
         },
         {
           "value": "PEDESTRIAN CROSSING SIGN",
-          "n": 969,
+          "n": 970,
           "pct": 0.09
         },
         {
           "value": "OTHER WARNING SIGN",
-          "n": 842,
+          "n": 844,
           "pct": 0.08
         }
       ]
@@ -754,32 +754,32 @@
       "top_values": [
         {
           "value": "NO CONTROLS",
-          "n": 634023,
+          "n": 635176,
           "pct": 56.82
         },
         {
           "value": "FUNCTIONING PROPERLY",
-          "n": 378649,
+          "n": 379335,
           "pct": 33.93
         },
         {
           "value": "UNKNOWN",
-          "n": 86608,
-          "pct": 7.76
+          "n": 86846,
+          "pct": 7.77
         },
         {
           "value": "OTHER",
-          "n": 8304,
+          "n": 8314,
           "pct": 0.74
         },
         {
           "value": "FUNCTIONING IMPROPERLY",
-          "n": 4809,
+          "n": 4815,
           "pct": 0.43
         },
         {
           "value": "NOT FUNCTIONING",
-          "n": 3004,
+          "n": 3006,
           "pct": 0.27
         },
         {
@@ -789,7 +789,7 @@
         },
         {
           "value": "MISSING",
-          "n": 112,
+          "n": 113,
           "pct": 0.01
         }
       ]
@@ -800,42 +800,42 @@
       "top_values": [
         {
           "value": "CLEAR",
-          "n": 876177,
-          "pct": 78.52
+          "n": 877633,
+          "pct": 78.5
         },
         {
           "value": "RAIN",
-          "n": 92268,
-          "pct": 8.27
+          "n": 92582,
+          "pct": 8.28
         },
         {
           "value": "UNKNOWN",
-          "n": 69839,
-          "pct": 6.26
+          "n": 70040,
+          "pct": 6.27
         },
         {
           "value": "SNOW",
           "n": 35103,
-          "pct": 3.15
+          "pct": 3.14
         },
         {
           "value": "CLOUDY/OVERCAST",
-          "n": 32598,
-          "pct": 2.92
+          "n": 32708,
+          "pct": 2.93
         },
         {
           "value": "OTHER",
-          "n": 3557,
+          "n": 3566,
           "pct": 0.32
         },
         {
           "value": "FREEZING RAIN/DRIZZLE",
-          "n": 2597,
+          "n": 2602,
           "pct": 0.23
         },
         {
           "value": "FOG/SMOKE/HAZE",
-          "n": 1629,
+          "n": 1630,
           "pct": 0.15
         },
         {
@@ -856,32 +856,32 @@
       "top_values": [
         {
           "value": "DAYLIGHT",
-          "n": 715993,
-          "pct": 64.17
+          "n": 716950,
+          "pct": 64.13
         },
         {
           "value": "DARKNESS, LIGHTED ROAD",
-          "n": 241896,
-          "pct": 21.68
+          "n": 242618,
+          "pct": 21.7
         },
         {
           "value": "UNKNOWN",
-          "n": 56813,
-          "pct": 5.09
+          "n": 56969,
+          "pct": 5.1
         },
         {
           "value": "DARKNESS",
-          "n": 51454,
+          "n": 51588,
           "pct": 4.61
         },
         {
           "value": "DUSK",
-          "n": 31224,
+          "n": 31307,
           "pct": 2.8
         },
         {
           "value": "DAWN",
-          "n": 18457,
+          "n": 18501,
           "pct": 1.65
         }
       ]
@@ -892,52 +892,52 @@
       "top_values": [
         {
           "value": "PARKED MOTOR VEHICLE",
-          "n": 256709,
+          "n": 257199,
           "pct": 23.01
         },
         {
           "value": "REAR END",
-          "n": 241351,
+          "n": 241766,
           "pct": 21.63
         },
         {
           "value": "SIDESWIPE SAME DIRECTION",
-          "n": 175122,
+          "n": 175446,
           "pct": 15.69
         },
         {
           "value": "TURNING",
-          "n": 161631,
-          "pct": 14.49
+          "n": 161932,
+          "pct": 14.48
         },
         {
           "value": "ANGLE",
-          "n": 120377,
+          "n": 120599,
           "pct": 10.79
         },
         {
           "value": "FIXED OBJECT",
-          "n": 50571,
+          "n": 50685,
           "pct": 4.53
         },
         {
           "value": "PEDESTRIAN",
-          "n": 27079,
+          "n": 27138,
           "pct": 2.43
         },
         {
           "value": "PEDALCYCLIST",
-          "n": 19466,
-          "pct": 1.74
+          "n": 19513,
+          "pct": 1.75
         },
         {
           "value": "SIDESWIPE OPPOSITE DIRECTION",
-          "n": 15307,
+          "n": 15340,
           "pct": 1.37
         },
         {
           "value": "REAR TO FRONT",
-          "n": 12780,
+          "n": 12803,
           "pct": 1.15
         }
       ]
@@ -948,52 +948,52 @@
       "top_values": [
         {
           "value": "NOT DIVIDED",
-          "n": 474512,
-          "pct": 42.53
+          "n": 475380,
+          "pct": 42.52
         },
         {
           "value": "DIVIDED - W/MEDIAN (NOT RAISED)",
-          "n": 172307,
+          "n": 172575,
           "pct": 15.44
         },
         {
           "value": "ONE-WAY",
-          "n": 138777,
+          "n": 139036,
           "pct": 12.44
         },
         {
           "value": "FOUR WAY",
-          "n": 88744,
-          "pct": 7.95
+          "n": 89004,
+          "pct": 7.96
         },
         {
           "value": "PARKING LOT",
-          "n": 75100,
+          "n": 75222,
           "pct": 6.73
         },
         {
           "value": "DIVIDED - W/MEDIAN BARRIER",
-          "n": 61535,
+          "n": 61644,
           "pct": 5.51
         },
         {
           "value": "OTHER",
-          "n": 29883,
+          "n": 29934,
           "pct": 2.68
         },
         {
           "value": "ALLEY",
-          "n": 18296,
+          "n": 18324,
           "pct": 1.64
         },
         {
           "value": "T-INTERSECTION",
-          "n": 17642,
+          "n": 17678,
           "pct": 1.58
         },
         {
           "value": "UNKNOWN",
-          "n": 13574,
+          "n": 13605,
           "pct": 1.22
         }
       ]
@@ -1004,27 +1004,27 @@
       "top_values": [
         {
           "value": "STRAIGHT AND LEVEL",
-          "n": 1090844,
+          "n": 1092906,
           "pct": 97.76
         },
         {
           "value": "STRAIGHT ON GRADE",
-          "n": 12960,
+          "n": 12975,
           "pct": 1.16
         },
         {
           "value": "CURVE, LEVEL",
-          "n": 7476,
+          "n": 7487,
           "pct": 0.67
         },
         {
           "value": "STRAIGHT ON HILLCREST",
-          "n": 2543,
+          "n": 2547,
           "pct": 0.23
         },
         {
           "value": "CURVE ON GRADE",
-          "n": 1555,
+          "n": 1559,
           "pct": 0.14
         },
         {
@@ -1040,23 +1040,23 @@
       "top_values": [
         {
           "value": "DRY",
-          "n": 819624,
-          "pct": 73.45
+          "n": 821035,
+          "pct": 73.44
         },
         {
           "value": "WET",
-          "n": 139482,
-          "pct": 12.5
+          "n": 139860,
+          "pct": 12.51
         },
         {
           "value": "UNKNOWN",
-          "n": 111111,
-          "pct": 9.96
+          "n": 111415,
+          "pct": 9.97
         },
         {
           "value": "SNOW OR SLUSH",
           "n": 34649,
-          "pct": 3.11
+          "pct": 3.1
         },
         {
           "value": "ICE",
@@ -1065,12 +1065,12 @@
         },
         {
           "value": "OTHER",
-          "n": 2929,
+          "n": 2931,
           "pct": 0.26
         },
         {
           "value": "SAND, MUD, DIRT",
-          "n": 380,
+          "n": 381,
           "pct": 0.03
         }
       ]
@@ -1081,27 +1081,27 @@
       "top_values": [
         {
           "value": "NO DEFECTS",
-          "n": 865977,
-          "pct": 77.61
+          "n": 867404,
+          "pct": 77.59
         },
         {
           "value": "UNKNOWN",
-          "n": 229758,
-          "pct": 20.59
+          "n": 230402,
+          "pct": 20.61
         },
         {
           "value": "RUT, HOLES",
-          "n": 6951,
+          "n": 6957,
           "pct": 0.62
         },
         {
           "value": "OTHER",
-          "n": 5818,
+          "n": 5826,
           "pct": 0.52
         },
         {
           "value": "WORN SURFACE",
-          "n": 4750,
+          "n": 4760,
           "pct": 0.43
         },
         {
@@ -1111,7 +1111,7 @@
         },
         {
           "value": "DEBRIS ON ROADWAY",
-          "n": 822,
+          "n": 823,
           "pct": 0.07
         }
       ]
@@ -1122,17 +1122,17 @@
       "top_values": [
         {
           "value": "NOT ON SCENE (DESK REPORT)",
-          "n": 600182,
-          "pct": 53.79
+          "n": 601231,
+          "pct": 53.78
         },
         {
           "value": "ON SCENE",
-          "n": 476900,
+          "n": 477856,
           "pct": 42.74
         },
         {
           "value": null,
-          "n": 38515,
+          "n": 38606,
           "pct": 3.45
         },
         {
@@ -1148,13 +1148,13 @@
       "top_values": [
         {
           "value": "NO INJURY / DRIVE AWAY",
-          "n": 812332,
-          "pct": 72.8
+          "n": 813765,
+          "pct": 72.79
         },
         {
           "value": "INJURY AND / OR TOW DUE TO CRASH",
-          "n": 303505,
-          "pct": 27.2
+          "n": 304168,
+          "pct": 27.21
         }
       ]
     },
@@ -1164,18 +1164,18 @@
       "top_values": [
         {
           "value": "OVER $1,500",
-          "n": 724214,
-          "pct": 64.9
+          "n": 725760,
+          "pct": 64.92
         },
         {
           "value": "$501 - $1,500",
-          "n": 270805,
-          "pct": 24.27
+          "n": 271167,
+          "pct": 24.26
         },
         {
           "value": "$500 OR LESS",
-          "n": 120818,
-          "pct": 10.83
+          "n": 121006,
+          "pct": 10.82
         }
       ]
     },
@@ -1185,52 +1185,52 @@
       "top_values": [
         {
           "value": "UNABLE TO DETERMINE",
-          "n": 441527,
+          "n": 442390,
           "pct": 39.57
         },
         {
           "value": "FAILING TO YIELD RIGHT-OF-WAY",
-          "n": 124855,
+          "n": 125084,
           "pct": 11.19
         },
         {
           "value": "FOLLOWING TOO CLOSELY",
-          "n": 105801,
+          "n": 105981,
           "pct": 9.48
         },
         {
           "value": "NOT APPLICABLE",
-          "n": 57551,
+          "n": 57642,
           "pct": 5.16
         },
         {
           "value": "IMPROPER OVERTAKING/PASSING",
-          "n": 56825,
+          "n": 56929,
           "pct": 5.09
         },
         {
           "value": "FAILING TO REDUCE SPEED TO AVOID CRASH",
-          "n": 46630,
+          "n": 46742,
           "pct": 4.18
         },
         {
           "value": "IMPROPER BACKING",
-          "n": 41345,
-          "pct": 3.71
+          "n": 41412,
+          "pct": 3.7
         },
         {
           "value": "DRIVING SKILLS/KNOWLEDGE/EXPERIENCE",
-          "n": 39467,
+          "n": 39555,
           "pct": 3.54
         },
         {
           "value": "IMPROPER LANE USAGE",
-          "n": 39223,
-          "pct": 3.52
+          "n": 39284,
+          "pct": 3.51
         },
         {
           "value": "IMPROPER TURNING/NO SIGNAL",
-          "n": 37516,
+          "n": 37590,
           "pct": 3.36
         }
       ]
@@ -1241,52 +1241,52 @@
       "top_values": [
         {
           "value": "NOT APPLICABLE",
-          "n": 464321,
+          "n": 465219,
           "pct": 41.61
         },
         {
           "value": "UNABLE TO DETERMINE",
-          "n": 398885,
+          "n": 399608,
           "pct": 35.75
         },
         {
           "value": "FAILING TO REDUCE SPEED TO AVOID CRASH",
-          "n": 39822,
+          "n": 39899,
           "pct": 3.57
         },
         {
           "value": "FAILING TO YIELD RIGHT-OF-WAY",
-          "n": 37311,
+          "n": 37389,
           "pct": 3.34
         },
         {
           "value": "DRIVING SKILLS/KNOWLEDGE/EXPERIENCE",
-          "n": 35127,
+          "n": 35212,
           "pct": 3.15
         },
         {
           "value": "FOLLOWING TOO CLOSELY",
-          "n": 29402,
+          "n": 29449,
           "pct": 2.63
         },
         {
           "value": "IMPROPER OVERTAKING/PASSING",
-          "n": 17721,
+          "n": 17761,
           "pct": 1.59
         },
         {
           "value": "IMPROPER LANE USAGE",
-          "n": 15786,
+          "n": 15812,
           "pct": 1.41
         },
         {
           "value": "IMPROPER TURNING/NO SIGNAL",
-          "n": 11929,
+          "n": 11949,
           "pct": 1.07
         },
         {
           "value": "WEATHER",
-          "n": 11899,
+          "n": 11921,
           "pct": 1.07
         }
       ]
@@ -1297,22 +1297,22 @@
       "top_values": [
         {
           "value": "W",
-          "n": 401534,
+          "n": 402293,
           "pct": 35.99
         },
         {
           "value": "S",
-          "n": 370020,
+          "n": 370708,
           "pct": 33.16
         },
         {
           "value": "N",
-          "n": 269377,
+          "n": 269878,
           "pct": 24.14
         },
         {
           "value": "E",
-          "n": 74902,
+          "n": 75050,
           "pct": 6.71
         },
         {
@@ -1328,17 +1328,17 @@
       "top_values": [
         {
           "value": null,
-          "n": 1111357,
+          "n": 1113445,
           "pct": 99.6
         },
         {
           "value": "CONSTRUCTION",
-          "n": 3108,
+          "n": 3115,
           "pct": 0.28
         },
         {
           "value": "UNKNOWN",
-          "n": 632,
+          "n": 633,
           "pct": 0.06
         },
         {
@@ -1359,32 +1359,32 @@
       "top_values": [
         {
           "value": "NO INDICATION OF INJURY",
-          "n": 950916,
-          "pct": 85.22
+          "n": 952628,
+          "pct": 85.21
         },
         {
           "value": "NONINCAPACITATING INJURY",
-          "n": 90135,
+          "n": 90335,
           "pct": 8.08
         },
         {
           "value": "REPORTED, NOT EVIDENT",
-          "n": 53236,
+          "n": 53381,
           "pct": 4.77
         },
         {
           "value": "INCAPACITATING INJURY",
-          "n": 17981,
+          "n": 18011,
           "pct": 1.61
         },
         {
           "value": null,
-          "n": 2410,
+          "n": 2417,
           "pct": 0.22
         },
         {
           "value": "FATAL",
-          "n": 1159,
+          "n": 1161,
           "pct": 0.1
         }
       ]
@@ -1394,7 +1394,7 @@
     {
       "column": "posted_speed_limit",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
@@ -1408,136 +1408,136 @@
     {
       "column": "street_no",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "beat_of_occurrence",
       "expected_type": "integer",
-      "non_null": 1115832,
+      "non_null": 1117928,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "num_units",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_total",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_fatal",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_incapacitating",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_non_incapacitating",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_reported_not_evident",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_no_indication",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "injuries_unknown",
       "expected_type": "integer",
-      "non_null": 1113443,
+      "non_null": 1115532,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "crash_hour",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "crash_day_of_week",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "crash_month",
       "expected_type": "integer",
-      "non_null": 1115837,
+      "non_null": 1117933,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "latitude",
       "expected_type": "decimal",
-      "non_null": 1107076,
+      "non_null": 1109137,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "longitude",
       "expected_type": "decimal",
-      "non_null": 1107076,
+      "non_null": 1109137,
       "not_matching": 0,
       "samples": []
     },
     {
       "column": "location",
       "expected_type": "point",
-      "non_null": 1107076,
+      "non_null": 1109137,
       "not_matching": 0,
       "samples": []
     }
   ],
   "dates": [
     {
-      "fmt_mdy": 1115837,
+      "fmt_mdy": 1117933,
       "fmt_iso": 0,
       "fmt_other": 0,
       "impossible": 0,
       "column": "crash_date",
       "min": "2013-03-03 16:48:00",
-      "max": "2026-11-22 00:48:00",
+      "max": "2026-11-29 23:30:00",
       "invalid": 0,
       "samples": []
     },
     {
-      "fmt_mdy": 1115837,
+      "fmt_mdy": 1117933,
       "fmt_iso": 0,
       "fmt_other": 0,
       "impossible": 0,
       "column": "date_police_notified",
       "min": "2013-06-01 20:31:00",
-      "max": "2026-11-22 01:10:00",
+      "max": "2026-11-30 00:15:00",
       "invalid": 0,
       "samples": []
     }
@@ -1620,7 +1620,7 @@
       "column": "posted_speed_limit",
       "severity": "WARN",
       "description": "Speed limit not a multiple of 5 (likely typing error)",
-      "failed": 827,
+      "failed": 830,
       "failed_pct": 0.07,
       "samples": [
         {
@@ -1651,12 +1651,12 @@
       "column": "posted_speed_limit",
       "severity": "INFO",
       "description": "Speed limit recorded as 0",
-      "failed": 7950,
+      "failed": 7953,
       "failed_pct": 0.71,
       "samples": [
         {
           "value": "0",
-          "n": 7950
+          "n": 7953
         }
       ]
     },
@@ -1753,7 +1753,7 @@
       "severity": "INFO",
       "description": "Before Sept 2017 (citywide coverage not complete yet)",
       "failed": 99242,
-      "failed_pct": 8.89,
+      "failed_pct": 8.88,
       "samples": [
         {
           "value": "08/25/2017",
@@ -1925,14 +1925,14 @@
     }
   ],
   "timings_seconds": {
-    "overview": 1.0,
+    "overview": 1.9,
     "missing values per column": 2.4,
-    "distinct values per column": 16.8,
-    "duplicate records and CRASH_RECORD_ID": 8.7,
-    "Y/N indicator columns": 0.3,
-    "categorical value distributions": 1.8,
-    "data types, numeric and date formats": 8.9,
-    "out-of-range, consistency and label rules": 29.1
+    "distinct values per column": 29.5,
+    "duplicate records and CRASH_RECORD_ID": 8.0,
+    "Y/N indicator columns": 0.2,
+    "categorical value distributions": 1.9,
+    "data types, numeric and date formats": 8.6,
+    "out-of-range, consistency and label rules": 28.4
   },
-  "duration_seconds": 69.1
+  "duration_seconds": 81.0
 }

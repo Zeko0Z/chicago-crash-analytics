@@ -7,9 +7,10 @@ It runs in Docker as the `ingestion` service (see the main README). Entry point:
 
 | File | Job |
 |---|---|
-| `main.py` | Command line: `run` (default), `check`, `extract`, `load [--file]`, `profile`. Prints the PIPELINE SUMMARY, writes the run log, returns exit code 0/1. |
+| `main.py` | Command line: `run` (default), `check`, `extract`, `load [--file]`, `profile`; Phase 3: `transform`, `quality`, `bad-data-test`; Phase 4 (Kestra tasks): `clean`, `load-core`, `counts`. Prints the summary block, writes the run log, returns the exit code (0 ok, 1 error, 2 Gate 1, 3 quality). |
+| `transformation.py` | Phase 3 orchestrator. Phase 4 splits `transform` into `clean` (steps 1-3 + hand-off file `data/clean/handoff_latest.json` with SHA-256 checksums and a raw-table fingerprint) and `load-core` (steps 4-6, refuses if anything changed in between); `counts` runs `sql/idempotency_check.sql`. |
 | `config.py` | Reads settings from environment variables (Docker) or `.env` (local runs). Same variable names as `docker-compose.yml`. |
-| `logger.py` | Console + rotating file log (`logs/ingestion.log`), UTC timestamps, summary block. |
+| `logger.py` | Console + rotating file log (`logs/ingestion.log`), UTC timestamps, summary block. ERROR lines go to stderr (Kestra shows them as ERROR), the others to stdout. |
 | `columns.py` | The 49 source columns of `staging.crashes_raw`, the CSV→table mapping **by header name**, and the expected type of each column. |
 | `extract.py` | API pre-flight (row count, metadata), streamed download of the CSV export to `data/raw`, retries, CSV validation, manifest, retention. |
 | `database.py` | psycopg 3 connection with retries, checks of `staging.crashes_raw`, run log `staging.ingestion_runs`, advisory lock. |

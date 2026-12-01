@@ -2,8 +2,8 @@
 
 > Generated automatically by `scripts/quality_checks.py`. Rules and thresholds: [DATA_QUALITY.md](../DATA_QUALITY.md).
 
-- **Run id:** `20261123T061939Z-abfdb6`
-- **Checked:** 2026-11-23T06:19:41+00:00 on search_path `qa_test` (bad-data-test)
+- **Run id:** `20261201T131200Z-b2f285`
+- **Checked:** 2026-12-01T13:12:02+00:00 on search_path `qa_test` (bad-data-test)
 - **Overall:** FAIL - pipeline halted (4 mandatory FAIL, 1 warning(s))
 
 | Check | Category | Rule | Severity | Measured | Allowed | Unit | Status |
@@ -30,7 +30,7 @@
 | NL05 | C. Null threshold | weather_condition_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
 | NL06 | C. Null threshold | lighting_condition_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
 | NL07 | C. Null threshold | damage_category_id NULL <= 1% (Q3) | MANDATORY | 0 | <= 1 | % NULL | PASS |
-| NL08 | C. Null threshold | latitude/longitude NULL <= 2% (maps only, not the 3 questions) | WARNING | 1.0989 | <= 2 | % NULL | PASS |
+| NL08 | C. Null threshold | latitude/longitude NULL <= 2% (maps only, not the 3 questions) | WARNING | 0.999 | <= 2 | % NULL | PASS |
 | NR01 | D. Numeric range | no negative counts (injuries, units, lanes, speed, street no.) | MANDATORY | 1 | <= 0 | rows | **FAIL** |
 | NR02 | D. Numeric range | hour 0-23, day of week 1-7, month 1-12 | MANDATORY | 0 | <= 0 | rows | PASS |
 | NR03 | D. Numeric range | posted_speed_limit is a multiple of 5 between 5 and 70 | MANDATORY | 0 | <= 0 | rows | PASS |
@@ -86,8 +86,8 @@
 
 | Attempt | Database answer |
 |---|---|
-| duplicate primary key | duplicate key value violates unique constraint "crashes_constrained_pkey" DETAIL: Key (crash_record_id)=(003c410fb97f488d5bad24e9a9c7674b220f1c8eac150604cfb7499 |
-| negative injuries_total | new row for relation "crashes_constrained" violates check constraint "chk_injuries_non_negative" DETAIL: Failing row contains (qa-negative, 2016-01-03 14:00:00, |
+| duplicate primary key | duplicate key value violates unique constraint "crashes_constrained_pkey" DETAIL: Key (crash_record_id)=(003c142e0ee5b9e439d5c07f52ea372ddd6d70ccacc80aa35488a4b |
+| negative injuries_total | new row for relation "crashes_constrained" violates check constraint "chk_injuries_non_negative" DETAIL: Failing row contains (qa-negative, 2024-02-02 14:48:00, |
 | orphan foreign key | insert or update on table "crashes_constrained" violates foreign key constraint "crashes_constrained_weather_condition_id_fkey" DETAIL: Key (weather_condition_i |
 
 ## Safety

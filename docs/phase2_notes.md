@@ -105,15 +105,15 @@ It uses 25 rules in total. Bad values are counted, never "fixed": casts happen o
 ### 8a. Verified on the loaded data (written automatically by the profiler)
 
 <!-- PROFILE-SUMMARY:START -->
-_Verified on the loaded data: 1,115,837 rows from `crashes_20261123T050910Z-1328e9.csv` (loaded 2026-11-23 05:15:44.879752+00:00). Generated 2026-11-23T05:17:09+00:00 by `scripts/profiling.py`. Full report: [`profiling_report.md`](profiling_report.md)._
+_Verified on the loaded data: 1,117,933 rows from `crashes_20261201T115234Z-4ef34b.csv` (loaded 2026-12-01 12:57:04.507789+00:00). Generated 2026-12-01T12:57:56+00:00 by `scripts/profiling.py`. Full report: [`profiling_report.md`](profiling_report.md)._
 
 - Columns with no missing value: **22 of 49**.
 - Duplicates: 0 extra rows share a CRASH_RECORD_ID (0 ids); 0 rows are exact copies of another row.
-- 11 of 49 columns are at least 50% empty: workers_present_i 99.86%, dooring_i 99.68%, work_zone_type 99.6%, work_zone_i 99.47%, photos_taken_i 98.53%, statements_taken_i 97.56%, not_right_of_way_i 95.56%, crash_date_est_i 92.79%, lane_cnt 82.16%, intersection_related_i 77.08%, hit_and_run_i 68.58%.
-- Disguised missing values (UNKNOWN / OTHER / UNABLE TO DETERMINE / NOT APPLICABLE): sec_contributory_cause 77.36%, prim_contributory_cause 44.73%, road_defect 21.11%, roadway_surface_cond 10.22%, device_condition 8.51%, weather_condition 6.58%, traffic_control_device 5.54%, lighting_condition 5.09%.
+- 11 of 49 columns are at least 50% empty: workers_present_i 99.86%, dooring_i 99.68%, work_zone_type 99.6%, work_zone_i 99.47%, photos_taken_i 98.53%, statements_taken_i 97.56%, not_right_of_way_i 95.56%, crash_date_est_i 92.79%, lane_cnt 82.19%, intersection_related_i 77.07%, hit_and_run_i 68.57%.
+- Disguised missing values (UNKNOWN / OTHER / UNABLE TO DETERMINE / NOT APPLICABLE): sec_contributory_cause 77.36%, prim_contributory_cause 44.73%, road_defect 21.13%, roadway_surface_cond 10.23%, device_condition 8.51%, weather_condition 6.58%, traffic_control_device 5.55%, lighting_condition 5.1%.
 - Non-numeric or badly formatted values in typed columns: none.
 - Invalid dates: none.
-- R05 Speed limit not a multiple of 5 (likely typing error) (posted_speed_limit): 827 row(s) (0.07%) [WARN].
+- R05 Speed limit not a multiple of 5 (likely typing error) (posted_speed_limit): 830 row(s) (0.07%) [WARN].
 - R07 More than 12 lanes (not realistic) (lane_cnt): 190 row(s) (0.02%) [WARN].
 - R10 Coordinate is 0 (placeholder for unknown location) (latitude, longitude): 75 row(s) (<0.01%) [WARN].
 - R04 Speed limit above 70 mph (city streets) (posted_speed_limit): 66 row(s) (<0.01%) [WARN].

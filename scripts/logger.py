@@ -34,10 +34,17 @@ def setup_logging(level: str = "INFO", log_dir: Path | None = None) -> Path | No
 
     formatter = _UtcFormatter(LOG_FORMAT, DATE_FORMAT)
 
+    # stdout for normal lines, stderr for ERROR lines. Phase 4: Kestra shows stdout as INFO
+    # and stderr as ERROR, so a failed task's error lines are highlighted in the Logs tab.
     console = logging.StreamHandler(sys.stdout)
     console.setLevel(getattr(logging, level.upper(), logging.INFO))
+    console.addFilter(lambda record: record.levelno < logging.ERROR)
     console.setFormatter(formatter)
     root.addHandler(console)
+    errors = logging.StreamHandler(sys.stderr)
+    errors.setLevel(logging.ERROR)
+    errors.setFormatter(formatter)
+    root.addHandler(errors)
 
     # Libraries are noisy at DEBUG level; keep them at WARNING.
     for noisy in ("urllib3", "requests", "psycopg"):

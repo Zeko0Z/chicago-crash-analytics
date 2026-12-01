@@ -50,3 +50,6 @@ logs/*
 # Phase 3 evidence: the captured test logs in docs/test_logs ARE part of the submission
 !docs/test_logs/
 !docs/test_logs/*.log
+# Phase 4 evidence: lab logs of the Kestra flow files
+!docs/test_logs/phase4/
+!docs/test_logs/phase4/*.log

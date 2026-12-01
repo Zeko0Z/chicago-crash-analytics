@@ -1,0 +1,32 @@
+ raw_rows | raw_distinct_ids 
+----------+------------------
+    20001 |            20000
+(1 row)
+
+ core_rows | core_distinct_ids 
+-----------+-------------------
+     20000 |             20000
+(1 row)
+
+ crash_record_id | count 
+-----------------+-------
+(0 rows)
+
+ weather_condition_name | count 
+------------------------+-------
+(0 rows)
+
+         run_id          | status  | failed_step | raw_rows | clean_rows | rejected_rows 
+-------------------------+---------+-------------+----------+------------+---------------
+ 20261129T140536Z-98655e | SUCCESS |             |    20001 |      20000 |             1
+ 20261129T140547Z-6c094f | SUCCESS |             |    20001 |      20000 |             1
+ 20261129T140557Z-46aaa8 | SUCCESS |             |    20001 |      20000 |             1
+(3 rows)
+
+         run_id          | status  | rows_loaded 
+-------------------------+---------+-------------
+ 20261129T140534Z-c0b2ae | SUCCESS |       20001
+ 20261129T140545Z-c271a9 | SUCCESS |       20001
+ 20261129T140555Z-c326e9 | SUCCESS |       20001
+(3 rows)
+

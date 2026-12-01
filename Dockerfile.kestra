@@ -1,0 +1,33 @@
+# =============================================================================
+# Chicago Traffic Crash Analytics - Kestra image (Phase 4 orchestration)
+#
+# The official Kestra image (open-source edition, pinned version) plus a small,
+# separate Python environment with the pipeline's own requirements
+# (scripts/requirements.txt: requests, psycopg 3, python-dotenv, pytest).
+#
+# Why: the flow's tasks use Kestra's Process task runner, which runs
+#   python -m scripts.main <command>
+# inside this container. The project code itself is NOT copied in: docker-compose.yml
+# mounts ./scripts and ./sql read-only at /opt/chicago, so Kestra always runs exactly
+# the scripts that are in the repository (the same ones the ingestion/transform jobs use).
+# Built by:  docker compose build kestra     (also done by docker compose up -d --build)
+# =============================================================================
+FROM kestra/kestra:v2.0.13
+
+USER root
+
+# The kestra/kestra image is Ubuntu 24.04 with Python 3.12 and uv. A separate venv keeps
+# the pipeline's packages apart from Kestra's own Python packages.
+COPY scripts/requirements.txt /tmp/pipeline-requirements.txt
+RUN uv venv --python /usr/bin/python3 /opt/pipeline-venv \
+    && uv pip install --python /opt/pipeline-venv/bin/python --no-cache -r /tmp/pipeline-requirements.txt \
+    && rm /tmp/pipeline-requirements.txt \
+    && mkdir -p /opt/chicago/data/raw /opt/chicago/data/clean /opt/chicago/logs /opt/chicago/docs /app/flows /app/storage \
+    && chown -R kestra:kestra /opt/chicago /app/flows /app/storage
+
+# Back to Kestra's own non-root user (uid 1000, the same uid as the pipeline image's appuser).
+USER kestra
+ENV PIPELINE_PYTHON=/opt/pipeline-venv/bin/python \
+    PIPELINE_HOME=/opt/chicago \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
